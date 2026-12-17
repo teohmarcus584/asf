@@ -3978,6 +3978,10 @@ async function verifyEmployeeByPin(pin) {
       allowed_categories: allowedCategories,
       store: data.store || null   // ✅ NEW: Keep employee's assigned store
     };
+    if (!isAdmin) {
+      preloadedDataMap = {};
+      Object.keys(localStorage).filter(key => key.startsWith('products_')).forEach(key => localStorage.removeItem(key));
+    }
     
     // ✅ Log for debugging
     console.log('👤 Employee logged in:', {
@@ -4253,7 +4257,7 @@ function applyRoleBasedUI() {
     if (sideStockTakeApproval) sideStockTakeApproval.style.display = 'flex';
     storeSelect.disabled = false;
   } else {
-    if (sideInventory) sideInventory.style.display = 'none';
+    if (sideInventory) sideInventory.style.display = currentEmployee.store ? 'flex' : 'none';
     if (sideCollection) sideCollection.style.display = 'none';
     if (sideEmployee) sideEmployee.style.display = 'none';
     if (sideStockTakeApproval) sideStockTakeApproval.style.display = 'none';
@@ -4362,7 +4366,7 @@ function applyRoleBasedUI() {
   const storeFilterBtn = document.getElementById('storeFilterToggleBtn');
   if (storeFilterBtn) {
     if (currentEmployee.isAdmin) {
-      storeFilterBtn.style.display = 'inline-flex';
+      storeFilterBtn.style.display = currentEmployee.isAdmin ? 'inline-flex' : 'none';
 
       if (inventoryMode) {
         storeFilterBtn.textContent = showAllProductsInInventory
@@ -4395,6 +4399,12 @@ function applyRoleBasedUI() {
   // ============================================================
   // ✅ Edit Product Header Button (Inventory mode only)
   // ============================================================
+  const productEditTab = document.getElementById('editProductModeBtn');
+  if (productEditTab) productEditTab.style.display = currentEmployee.isAdmin ? 'inline-flex' : 'none';
+  ['availableQueens', 'availableSunshine', 'availableGurney'].forEach(id => {
+    const checkbox = document.getElementById(id);
+    if (checkbox && checkbox.parentElement) checkbox.parentElement.style.display = currentEmployee.isAdmin ? 'flex' : 'none';
+  });
   const editProductBtn = document.getElementById('editProductHeaderBtn');
   if (editProductBtn) {
     editProductBtn.style.display = inventoryMode ? 'inline-flex' : 'none';
@@ -4842,9 +4852,33 @@ startFingerprintListener();  // ✅ START POLLING
 
 // ==================== PRODUCTS ====================
 
+function getStoreInventoryFields(storeId) {
+  const storeObj = stores.find(s => s.store_id === storeId);
+  if (storeObj && storeObj.slot_number) {
+    const slot = String(storeObj.slot_number).padStart(2, '0');
+    return { stock: 'stock_store_' + slot, availability: 'available_store_' + slot };
+  }
+  return { stock: 'stock_' + storeId, availability: 'available_' + storeId };
+}
+function canManageCurrentStoreInventory() {
+  return !!currentEmployee && (currentEmployee.isAdmin || (!!currentEmployee.store && currentStore === currentEmployee.store));
+}
+function ensureCurrentStoreInventoryAccess() {
+  if (canManageCurrentStoreInventory()) return true;
+  showAlertModal('Access Denied', 'Inventory access is limited to your assigned store. Ask an administrator to assign your store.');
+  return false;
+}
+function getProductReadColumnsForStore(storeId) {
+  if (currentEmployee && currentEmployee.isAdmin) return '*';
+  const fields = getStoreInventoryFields(storeId);
+  return ['id', 'name', 'price', 'category', 'assigned_store', fields.stock, fields.availability].join(',');
+}
 async function fetchProductsFromSheet(force = false) {
   try {
-    const store = currentStore;
+    const store = currentEmployee && !currentEmployee.isAdmin && currentEmployee.store ? currentEmployee.store : currentStore;
+    currentStore = store;
+    const storeSelectEl = document.getElementById('storeSelect');
+    if (storeSelectEl && currentEmployee && !currentEmployee.isAdmin) storeSelectEl.value = store;
     
     // Find the store to get its slot number
     const currentStoreObj = stores.find(s => s.store_id === store);
@@ -4860,7 +4894,7 @@ async function fetchProductsFromSheet(force = false) {
     
     const { data, error } = await supabase
       .from('products')
-      .select('*')
+      .select(getProductReadColumnsForStore(store))
       .order('name');
     
     if (error) throw error;
@@ -5146,7 +5180,7 @@ function renderProductGrid() {
   filtered = filterProductsByCategoryAccess(filtered);
 
   // 1. Store filter
-  if (storeFilterActive && !showAllProductsInInventory && !inventoryMode) {
+  if ((currentEmployee && !currentEmployee.isAdmin) || (storeFilterActive && !showAllProductsInInventory && !inventoryMode)) {
     const storeObj = stores.find(s => s.store_id === currentStore);
     let availabilityKey = `available_${currentStore}`;
 
@@ -5227,8 +5261,9 @@ function renderProductGrid() {
       const isLowStock = prod.stock < LOW_STOCK_THRESHOLD;
       const lowStockClass = isLowStock ? 'low-stock-card' : '';
 
+      const inventoryStores = currentEmployee && !currentEmployee.isAdmin ? stores.filter(s => s.store_id === currentStore) : stores;
       let anyStoreAvailable = false;
-      stores.forEach(s => {
+      inventoryStores.forEach(s => {
         let field = `available_${s.store_id}`;
         if (s.slot_number) {
           const slotNumStr = String(s.slot_number).padStart(2, '0');
@@ -5257,6 +5292,7 @@ function renderProductGrid() {
         }
       }
 
+      if (currentEmployee && !currentEmployee.isAdmin) assignedInfo = '';
       html += `<div class="product-card ${lowStockClass}" data-id="${prod.id}" style="padding: 16px; ${!anyStoreAvailable ? 'opacity: 0.6; border-color: #ef4444;' : ''}">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
           <div style="flex: 1; min-width: 150px;">
@@ -5279,7 +5315,7 @@ function renderProductGrid() {
           <div style="display: flex; flex-direction: column; gap: 6px; background: #f8fafc; padding: 8px 12px; border-radius: 12px; border: 1px solid #e2e8f0; min-width: 140px;">
             <div style="font-size: 0.7rem; font-weight: 600; color: #64748b; text-align: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">AVAILABLE AT</div>
             
-            ${stores.map(store => {
+            ${inventoryStores.map(store => {
               let availabilityField = `available_${store.store_id}`;
               if (store.slot_number) {
                 const slotNumStr = String(store.slot_number).padStart(2, '0');
@@ -5337,6 +5373,7 @@ function renderProductGrid() {
     attachInventoryEvents();
     attachStoreAvailabilityEvents();
     attachAutoPriceUpdateEvents();
+    if (currentEmployee && !currentEmployee.isAdmin) document.querySelectorAll('.price-input-auto').forEach(input => { input.disabled = true; });
 
     return;
   }
@@ -5527,6 +5564,7 @@ function debouncePriceSave(productId, input) {
 }
 
 async function updateProductPriceAuto(productId, input) {
+  if (currentEmployee && !currentEmployee.isAdmin) return false;
   const newPrice = parseFloat(input.value);
   
   // Validate
@@ -5712,10 +5750,12 @@ function attachStoreAvailabilityEvents() {
 
 async function handleAvailabilityChange(e) {
   e.stopPropagation();
+  if (!ensureCurrentStoreInventoryAccess()) { this.checked = !this.checked; return; }
   const cb = this;
   const productId = cb.dataset.product;
   const store = cb.dataset.store;
   const isChecked = cb.checked;
+  if (currentEmployee && !currentEmployee.isAdmin && store !== currentEmployee.store) { cb.checked = !isChecked; return; }
 
   // Find product
   const product = products.find(p => p.id == productId);
@@ -5758,7 +5798,7 @@ async function handleAvailabilityChange(e) {
 
   if (isChecked) {
     // Most recently ticked store becomes the assigned store
-    if (product.assigned_store !== store) {
+    if ((!currentEmployee || currentEmployee.isAdmin) && product.assigned_store !== store) {
       updates.assigned_store = store;
       product.assigned_store = store;
       console.log(`⭐ ${product.name} → assigned to ${store} (most recent tick wins)`);
@@ -5894,6 +5934,7 @@ stores.forEach(s => {
 }
 
 function updateStockForProduct(productId, newStock, delta) {
+  if (!ensureCurrentStoreInventoryAccess()) return;
   const product = products.find(p => p.id == productId);
   if (!product) {
     console.warn('⚠️ Product not found:', productId);
@@ -16733,6 +16774,8 @@ function hidePaymentRowsForNonAdmin() {
 // ==================== INVENTORY MODE ====================
 
 function toggleInventoryMode() {
+  if (!currentEmployee || (!currentEmployee.isAdmin && !currentEmployee.store)) { ensureCurrentStoreInventoryAccess(); return; }
+  if (!currentEmployee.isAdmin) currentStore = currentEmployee.store;
   inventoryMode = !inventoryMode;
   const lowStockBtn = document.getElementById('lowStockToggleBtn');
   const editProductBtn = document.getElementById('editProductHeaderBtn');
@@ -16742,13 +16785,13 @@ function toggleInventoryMode() {
     cartNormalContent.style.display = 'none';
     stockHistoryContainerDiv.style.display = 'flex';
     cartTitleElement.innerText = '📦 Inventory Mode';
-    if (editProductBtn) editProductBtn.style.display = 'inline-flex';
+    if (editProductBtn) { editProductBtn.style.display = 'inline-flex'; editProductBtn.textContent = currentEmployee.isAdmin ? '✏️ Edit Product' : '➕ Add Inventory Item'; }
     if (lowStockBtn) lowStockBtn.style.display = 'inline-flex';
     if (storeFilterBtn) {
-      storeFilterBtn.style.display = 'inline-flex';
-      showAllProductsInInventory = true;
+      storeFilterBtn.style.display = currentEmployee.isAdmin ? 'inline-flex' : 'none';
+      showAllProductsInInventory = !!currentEmployee.isAdmin;
       storeFilterBtn.textContent = '📋 Show All Products';
-      storeFilterBtn.classList.add('active');
+      storeFilterBtn.classList.toggle('active', !!currentEmployee.isAdmin);
     }
     
     // ✅ Refresh the grid and then force checkbox refresh
@@ -16785,6 +16828,7 @@ function toggleInventoryMode() {
 }
 
 async function bulkUpdateStock(productUpdates) {
+  if (!ensureCurrentStoreInventoryAccess()) return;
   // productUpdates: [{ productId, newStock, delta }]
   if (!productUpdates || productUpdates.length === 0) return;
   
@@ -16856,6 +16900,7 @@ async function bulkUpdateStock(productUpdates) {
 let productEditMode = false; // false = Add mode, true = Edit mode
 
 function showAddProductModal() {
+  if (!currentEmployee || (!currentEmployee.isAdmin && !ensureCurrentStoreInventoryAccess())) return;
   // Reset form
   document.getElementById('newProductName').value = '';
   document.getElementById('newProductPrice').value = '';
@@ -16865,8 +16910,8 @@ function showAddProductModal() {
   
   // Set mode to Add
   productEditMode = false;
-  document.getElementById('addProductModalTitle').innerText = '➕ Add New Product';
-  document.getElementById('confirmAddProductBtn').innerHTML = '➕ Add Product';
+  document.getElementById('addProductModalTitle').innerText = currentEmployee && !currentEmployee.isAdmin ? '➕ Add Inventory: ' + ((stores.find(store => store.store_id === currentEmployee.store) || {}).name || currentEmployee.store) : '➕ Add New Product';
+  document.getElementById('confirmAddProductBtn').innerHTML = currentEmployee && !currentEmployee.isAdmin ? '➕ Add to My Store' : '➕ Add Product';
   document.getElementById('editProductSelection').style.display = 'none';
   document.getElementById('productFormFields').style.display = 'block';
   
@@ -16881,6 +16926,7 @@ function showAddProductModal() {
 }
 
 function showEditProductModal() {
+  if (currentEmployee && !currentEmployee.isAdmin) { showAlertModal('Access Denied', 'Only administrators can edit shared product details.'); return; }
   // Reset form
   document.getElementById('newProductName').value = '';
   document.getElementById('newProductPrice').value = '';
@@ -16914,6 +16960,7 @@ function showEditProductModal() {
 }
 
 function showAddProductModal() {
+  if (!currentEmployee || (!currentEmployee.isAdmin && !ensureCurrentStoreInventoryAccess())) return;
   // Reset form
   document.getElementById('newProductName').value = '';
   document.getElementById('newProductPrice').value = '';
@@ -16928,8 +16975,8 @@ function showAddProductModal() {
   
   // Set mode to Add
   productEditMode = false;
-  document.getElementById('addProductModalTitle').innerText = '➕ Add New Product';
-  document.getElementById('confirmAddProductBtn').innerHTML = '➕ Add Product';
+  document.getElementById('addProductModalTitle').innerText = currentEmployee && !currentEmployee.isAdmin ? '➕ Add Inventory: ' + ((stores.find(store => store.store_id === currentEmployee.store) || {}).name || currentEmployee.store) : '➕ Add New Product';
+  document.getElementById('confirmAddProductBtn').innerHTML = currentEmployee && !currentEmployee.isAdmin ? '➕ Add to My Store' : '➕ Add Product';
   document.getElementById('editProductSelection').style.display = 'none';
   document.getElementById('productFormFields').style.display = 'block';
   
@@ -17235,6 +17282,7 @@ function toggleNewCategoryInput() {
 }
 
 async function addNewProduct() {
+  if (!currentEmployee || (!currentEmployee.isAdmin && !ensureCurrentStoreInventoryAccess())) return;
   const name = document.getElementById('newProductName').value.trim();
   const price = parseFloat(document.getElementById('newProductPrice').value);
   const select = document.getElementById('newProductCategorySelect');
@@ -17274,7 +17322,7 @@ async function addNewProduct() {
   }
   
   // ✅ Check if at least one store is selected
-  if (!availableQueens && !availableSunshine && !availableGurney) {
+  if (currentEmployee && currentEmployee.isAdmin && !availableQueens && !availableSunshine && !availableGurney) {
     errorDiv.innerText = 'Please select at least one store where this product is available.';
     errorDiv.style.display = 'block';
     return;
@@ -17285,17 +17333,25 @@ async function addNewProduct() {
     const { error } = await supabase
       .from('products')
       .insert([{
-        id: `PROD-${Date.now()}`,
+        id: 'PROD-' + Date.now(),
         name: name,
         price: price,
         category: category,
         stock_queens: 0,
         stock_sunshine: 0,
         stock_gurney_paragon: 0,
-        // ✅ Store availability
-        available_queens: availableQueens,
-        available_sunshine: availableSunshine,
-        available_gurney_paragon: availableGurney
+        available_queens: currentEmployee && !currentEmployee.isAdmin ? currentEmployee.store === 'queens' : availableQueens,
+        available_sunshine: currentEmployee && !currentEmployee.isAdmin ? currentEmployee.store === 'sunshine' : availableSunshine,
+        available_gurney_paragon: currentEmployee && !currentEmployee.isAdmin ? currentEmployee.store === 'gurney_paragon' : availableGurney,
+        ...(currentEmployee && !currentEmployee.isAdmin
+          ? {
+              assigned_store: currentEmployee.store,
+              ...Object.fromEntries(stores.flatMap(store => {
+                const fields = getStoreInventoryFields(store.store_id);
+                return [[fields.stock, 0], [fields.availability, store.store_id === currentEmployee.store]];
+              }))
+            }
+          : {})
       }]);
     
     if (error) throw error;
@@ -17320,6 +17376,7 @@ async function addNewProduct() {
 }
 
 async function updateProduct() {
+  if (currentEmployee && !currentEmployee.isAdmin) { showAlertModal('Access Denied', 'Only administrators can edit shared product details.'); return; }
   const productId = document.getElementById('editProductSelect').value;
   if (!productId) {
     document.getElementById('addProductError').innerText = 'Please select a product to edit.';
@@ -17366,7 +17423,7 @@ async function updateProduct() {
   }
   
   // ✅ Check if at least one store is selected
-  if (!availableQueens && !availableSunshine && !availableGurney) {
+  if (currentEmployee && currentEmployee.isAdmin && !availableQueens && !availableSunshine && !availableGurney) {
     errorDiv.innerText = 'Please select at least one store where this product is available.';
     errorDiv.style.display = 'block';
     return;
@@ -17510,6 +17567,7 @@ async function updateProduct() {
 }
 
 async function updateProduct() {
+  if (currentEmployee && !currentEmployee.isAdmin) { showAlertModal('Access Denied', 'Only administrators can edit shared product details.'); return; }
   const productId = document.getElementById('editProductSelect').value;
   if (!productId) {
     document.getElementById('addProductError').innerText = 'Please select a product to edit.';
@@ -17573,7 +17631,7 @@ async function updateProduct() {
   }
   
   // ✅ Check if at least one store is selected
-  if (!availableQueens && !availableSunshine && !availableGurney) {
+  if (currentEmployee && currentEmployee.isAdmin && !availableQueens && !availableSunshine && !availableGurney) {
     errorDiv.innerText = 'Please select at least one store where this product is available.';
     errorDiv.style.display = 'block';
     return;
@@ -17788,6 +17846,7 @@ async function getStorePrefix(storeId) {
   }
 }
 async function updateStockOnServer(productId, newStock) {
+  if (!ensureCurrentStoreInventoryAccess()) return false;
   try {
     // Find the current store's slot number
     const currentStoreObj = stores.find(s => s.store_id === currentStore);
@@ -17966,6 +18025,7 @@ function disableBarcodeScanner() {
 // ==================== PRELOAD ====================
 
 async function preloadAllStoresData() {
+  if (!currentEmployee || !currentEmployee.isAdmin) return;
   // ✅ Use dynamic stores from Supabase
   const storesList = await fetchStores();
   storesList.forEach(store => {
@@ -17974,6 +18034,7 @@ async function preloadAllStoresData() {
 }
 
 async function preloadProductsForStore(store) {
+  if (!currentEmployee || !currentEmployee.isAdmin) return;
   try {
     const cacheKey = `products_${store}`;
     const now = Date.now();
@@ -18004,7 +18065,7 @@ async function preloadProductsForStore(store) {
     if (productError) throw productError;
     
     // Filter products that have stock for this store
-    const stockColumn = `stock_${store}`;
+    const stockColumn = getStoreInventoryFields(store).stock;
     const products = allProducts
       .filter(p => p[stockColumn] !== undefined && p[stockColumn] !== null)
       .map(p => ({
@@ -18040,7 +18101,10 @@ async function preloadProductsForStore(store) {
 async function preloadSettlement() {
   if (!currentEmployee) return; 
   try {
-    const store = currentStore;
+    const store = currentEmployee && !currentEmployee.isAdmin && currentEmployee.store ? currentEmployee.store : currentStore;
+    currentStore = store;
+    const storeSelectEl = document.getElementById('storeSelect');
+    if (storeSelectEl && currentEmployee && !currentEmployee.isAdmin) storeSelectEl.value = store;
     const todayStr = getLocalDateString(new Date());
     const alreadySettled = await checkSettlementStatus(store, todayStr);
     if (!alreadySettled) {
@@ -18138,7 +18202,10 @@ async function backgroundSync(force = false) {
       return;
     }
     
-    const store = currentStore;
+    const store = currentEmployee && !currentEmployee.isAdmin && currentEmployee.store ? currentEmployee.store : currentStore;
+    currentStore = store;
+    const storeSelectEl = document.getElementById('storeSelect');
+    if (storeSelectEl && currentEmployee && !currentEmployee.isAdmin) storeSelectEl.value = store;
     const cacheKey = `products_${store}`;
     const hashKey = `products_hash_${store}`;
     const cached = localStorage.getItem(cacheKey);
@@ -18157,11 +18224,11 @@ async function backgroundSync(force = false) {
     
     const { data, error } = await supabase
       .from('products')
-      .select('*');
+      .select(getProductReadColumnsForStore(store));
     
     if (error) throw error;
     
-    const stockColumn = `stock_${store}`;
+    const stockColumn = getStoreInventoryFields(store).stock;
     const newHash = JSON.stringify(data.map(p => ({ 
       id: p.id, 
       stock: p[stockColumn] 
@@ -18540,6 +18607,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // Store select
   if (storeSelect) {
     storeSelect.addEventListener('change', async () => {
+      if (currentEmployee && !currentEmployee.isAdmin) { storeSelect.value = currentEmployee.store || currentStore; currentStore = currentEmployee.store || currentStore; return; }
       if (!storeSelect.disabled) {
         currentStore = storeSelect.value;
         await fetchProductsFromSheet();
@@ -21435,6 +21503,7 @@ async function deleteStore(storeId) {
 // ============================================================
 
 async function switchStore(storeId) {
+  if (currentEmployee && !currentEmployee.isAdmin && storeId !== currentEmployee.store) { showAlertModal('Access Denied', 'You can only access your assigned store.'); return; }
   if (storeId === currentStore) return;
   
   const store = stores.find(s => s.store_id === storeId);
