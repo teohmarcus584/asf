@@ -4984,49 +4984,6 @@ function getProductReadColumnsForStore(storeId) {
   const fields = getStoreInventoryFields(storeId);
   return ['id', 'name', 'price', 'category', 'assigned_store', fields.stock, fields.availability].join(',');
 }
-async function fetchProductsFromSheet(force = false) {
-  try {
-    productsLoadError = false;
-    const isNonAdmin = !!currentEmployee && !currentEmployee.isAdmin;
-    if (isNonAdmin && !currentEmployee.store) {
-      currentStore = '';
-      products = [];
-      hasLoadedProductsOnce = true;
-      updateCategoryDropdown();
-      refreshCategoryHighlighting();
-      renderProductGrid();
-      return true;
-    }
-
-    const store = isNonAdmin ? currentEmployee.store : currentStore;
-    currentStore = store;
-    const storeSelectEl = document.getElementById('storeSelect');
-    if (storeSelectEl && isNonAdmin) storeSelectEl.value = store;
-
-    const targetFields = getStoreInventoryFields(store);
-    const stockColumn = targetFields.stock;
-    console.log(`📦 Using stock column: ${stockColumn}`);
-
-    let query = supabase
-      .from('products')
-      .select(getProductReadColumnsForStore(store));
-
-    if (isNonAdmin && targetFields.availability) {
-      query = query.or(`${targetFields.availability}.is.null,${targetFields.availability}.eq.true`);
-    }
-
-    const { data, error } = await query.order('name');
-    if (error) throw error;
-
-    let rawRows = data || [];
-    if (isNonAdmin) {
-      rawRows = rawRows.filter(p => {
-        const avail = p[targetFields.availability];
-        if (avail === false) return false;
-        if (avail === true) return true;
-        return !p.assigned_store || p.assigned_store === store;
-      });
-    }
 
 function computeEan13CheckDigit(twelveDigits) {
   const digits = String(twelveDigits).replace(/\D/g, '').padStart(12, '0').slice(0, 12);
@@ -5131,6 +5088,50 @@ function renderEan13BarcodeSvg(code13, options = {}) {
     <text x="${(width / 2).toFixed(1)}" y="${barHeight + 17}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#0f172a" letter-spacing="1.5">${escapeHtml(digits)}</text>
   </svg>`;
 }
+
+async function fetchProductsFromSheet(force = false) {
+  try {
+    productsLoadError = false;
+    const isNonAdmin = !!currentEmployee && !currentEmployee.isAdmin;
+    if (isNonAdmin && !currentEmployee.store) {
+      currentStore = '';
+      products = [];
+      hasLoadedProductsOnce = true;
+      updateCategoryDropdown();
+      refreshCategoryHighlighting();
+      renderProductGrid();
+      return true;
+    }
+
+    const store = isNonAdmin ? currentEmployee.store : currentStore;
+    currentStore = store;
+    const storeSelectEl = document.getElementById('storeSelect');
+    if (storeSelectEl && isNonAdmin) storeSelectEl.value = store;
+
+    const targetFields = getStoreInventoryFields(store);
+    const stockColumn = targetFields.stock;
+    console.log(`📦 Using stock column: ${stockColumn}`);
+
+    let query = supabase
+      .from('products')
+      .select(getProductReadColumnsForStore(store));
+
+    if (isNonAdmin && targetFields.availability) {
+      query = query.or(`${targetFields.availability}.is.null,${targetFields.availability}.eq.true`);
+    }
+
+    const { data, error } = await query.order('name');
+    if (error) throw error;
+
+    let rawRows = data || [];
+    if (isNonAdmin) {
+      rawRows = rawRows.filter(p => {
+        const avail = p[targetFields.availability];
+        if (avail === false) return false;
+        if (avail === true) return true;
+        return !p.assigned_store || p.assigned_store === store;
+      });
+    }
 
     // ✅ Build product objects strictly scoped for non-admins + auto-generate SKU & EAN-13 barcode
     const usedBarcodes = new Set();
