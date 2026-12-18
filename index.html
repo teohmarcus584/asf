@@ -4952,24 +4952,6 @@ function getProductReadColumnsForStore(storeId) {
   const fields = getStoreInventoryFields(storeId);
   return ['id', 'name', 'price', 'category', 'assigned_store', fields.stock, fields.availability].join(',');
 }
-function ensureEmployeeStoreSalesAccess() {
-  if (!currentEmployee) {
-    showAlertModal('Login required', 'Log in before making a sale.');
-    return false;
-  }
-  if (currentEmployee.isAdmin) return true;
-  if (!currentEmployee.store || currentStore !== currentEmployee.store) {
-    showAlertModal('Access denied', 'Sales are limited to your assigned store.');
-    if (currentEmployee.store) currentStore = currentEmployee.store;
-    return false;
-  }
-  const outsideStoreItem = cart.find(({ product }) => product.assigned_store && product.assigned_store !== currentEmployee.store);
-  if (outsideStoreItem) {
-    showAlertModal('Access denied', `${outsideStoreItem.product.name} is assigned to another store.`);
-    return false;
-  }
-  return true;
-}
 async function fetchProductsFromSheet(force = false) {
   try {
     productsLoadError = false;
@@ -6407,11 +6389,10 @@ async function clearStockHistory() {
 // ==================== CART FUNCTIONS ====================
 
 function addToCart(product) {
-  if (currentEmployee && !currentEmployee.isAdmin && product.assigned_store && product.assigned_store !== currentEmployee.store) {
-    showAlertModal('Access denied', 'This product is assigned to another store.');
-    return;
-  }
-  const itemStoreId = currentEmployee && !currentEmployee.isAdmin ? currentEmployee.store : (product.assigned_store || currentStore);
+  const isAdminInStoreFilter = currentEmployee && currentEmployee.isAdmin && storeFilterActive && !adminStoreBrowseMode;
+  const itemStoreId = isAdminInStoreFilter
+    ? (currentStore || product.assigned_store)
+    : (product.assigned_store || currentStore);
   const existing = cart.find(item =>
     item.product.id === product.id &&
     (!item.storeId || item.storeId === itemStoreId)
@@ -6974,7 +6955,6 @@ function toggleFreeCount(index) {
 // ==================== CHECKOUT ====================
 
 async function startCheckout() {
-  if (!ensureEmployeeStoreSalesAccess()) return;
   if (checkoutLock) {
     await showAlertModal('Processing', 'A checkout is already in progress. Please wait.');
     return;
@@ -7143,9 +7123,7 @@ function buildStoreBreakdown(saleItems) {
 
     breakdown[storeId].items.push({
       id: item.id,
-      sku: item.sku || item.id,
-      barcode: item.barcode || item.id,
-      store_id: item.store_id || storeId,
+      store_id: storeId,
       name: item.name,
       category: item.category,
       quantity: item.quantity,
@@ -7312,13 +7290,6 @@ async function saveTransactionToSheet(transaction) {
 }
 
 async function completeCheckout(paymentMethod, cashReceived) {
-  if (!ensureEmployeeStoreSalesAccess()) {
-    checkoutLock = false;
-    const paymentModal = document.getElementById('paymentModal');
-    if (paymentModal) paymentModal.style.display = 'none';
-    [document.getElementById('confirmCashBtn'), document.getElementById('confirmOtherBtn')].forEach(button => { if (button) button.disabled = false; });
-    return;
-  }
   if (checkoutLock) {
     console.warn('Checkout already in progress, ignoring duplicate call.');
     return;
@@ -7427,8 +7398,6 @@ async function completeCheckout(paymentMethod, cashReceived) {
 
       return {
         id: item.product.id,
-        sku: item.product.sku || item.product.id,
-        barcode: item.product.barcode || item.product.id,
         store_id: item.storeId || getStoreForProduct(item.product),
         category: item.product.category,
         name: item.product.name,
@@ -9692,9 +9661,9 @@ async function fetchAndCacheReceipts() {
       .select('*')
       .order('timestamp', { ascending: false });
     
-    // ✅ Apply store filter (if not 'all')
+    // ✅ Apply store filter (if not 'all') — include multi-store receipts containing this store
     if (store && store !== 'all') {
-      query = query.eq('store', store);
+      query = query.or(`store.eq.${store},store_breakdown.not.is.null`);
       console.log('✅ Auto-refresh filtering by store:', store);
     } else {
       console.log('✅ Auto-refresh: Showing ALL stores');
@@ -9708,12 +9677,12 @@ async function fetchAndCacheReceipts() {
     
     // ✅ Apply date filters
     if (from) {
-      const fromDate = new Date(from + 'T00:00:00+08:00');
-      query = query.gte('timestamp', fromDate.toISOString());
+      const startISO = getLocalStartOfDayISO(from);
+      if (startISO) query = query.gte('timestamp', startISO);
     }
     if (to) {
-      const toDate = new Date(to + 'T23:59:59+08:00');
-      query = query.lte('timestamp', toDate.toISOString());
+      const endISO = getLocalEndOfDayISO(to);
+      if (endISO) query = query.lte('timestamp', endISO);
     }
     
     if (search) {
@@ -9728,7 +9697,12 @@ async function fetchAndCacheReceipts() {
       return;
     }
     
-    cachedReceipts = data || [];
+    let filteredData = data || [];
+    if (store && store !== 'all') {
+      filteredData = filteredData.filter(rec => !!getReceiptForStore(rec, store));
+    }
+
+    cachedReceipts = filteredData;
     console.log(`✅ Auto-refresh loaded ${cachedReceipts.length} receipts with filters`);
     
     if (!cachedEmployees || cachedEmployees.length === 0) {
@@ -9771,7 +9745,7 @@ async function fetchReceipts(store, employeeId, from, to, search) {
       .order('timestamp', { ascending: false });
     
     if (store && store !== 'all') {
-      query = query.eq('store', store);
+      query = query.or(`store.eq.${store},store_breakdown.not.is.null`);
       console.log('✅ Filtering by store:', store);
     }
     
@@ -9804,13 +9778,18 @@ async function fetchReceipts(store, employeeId, from, to, search) {
       return;
     }
     
-    console.log(`✅ Fetched receipts: ${data ? data.length : 0}`);
+    let filteredData = data || [];
+    if (store && store !== 'all') {
+      filteredData = filteredData.filter(rec => !!getReceiptForStore(rec, store));
+    }
+
+    console.log(`✅ Fetched receipts: ${filteredData.length}`);
     
     if (!cachedEmployees || cachedEmployees.length === 0) {
       await loadAndCacheEmployees();
     }
 
-    cachedReceipts = data || [];
+    cachedReceipts = filteredData;
     renderReceiptsList(cachedReceipts);
     
     const msg = document.getElementById('receiptsLoadingMsg');
@@ -9887,22 +9866,122 @@ function isReceiptByAdmin(rec) {
   );
 }
 
+function getReceiptForStore(rec, targetStore) {
+  if (!rec || !targetStore || targetStore === 'all') return rec;
+
+  let breakdown = rec.store_breakdown;
+  if (typeof breakdown === 'string') {
+    try { breakdown = JSON.parse(breakdown); } catch (e) { breakdown = null; }
+  }
+
+  if (breakdown && typeof breakdown === 'object' && Object.keys(breakdown).length > 0) {
+    const storeBucket = breakdown[targetStore];
+    if (!storeBucket) {
+      return null;
+    }
+    const storeItems = Array.isArray(storeBucket.items) ? storeBucket.items : [];
+    const rawStoreTotal = parseFloat(storeBucket.total);
+    let storeTotal = !isNaN(rawStoreTotal)
+      ? rawStoreTotal
+      : storeItems.reduce((sum, it) => {
+          const itemTotal = parseFloat(it.total);
+          if (!isNaN(itemTotal)) return sum + itemTotal;
+          const price = parseFloat(it.price) || 0;
+          const qty = parseInt(it.quantity) || 0;
+          const freeQty = parseInt(it.free_quantity) || 0;
+          return sum + Math.max(0, qty - freeQty) * price;
+        }, 0);
+
+    if (parseFloat(rec.total) < 0 && storeTotal > 0) {
+      storeTotal = -storeTotal;
+    }
+
+    const isSplitMultiStore = Object.keys(breakdown).length > 1;
+    return {
+      ...rec,
+      store: targetStore,
+      items: storeItems,
+      total: storeTotal,
+      ...(isSplitMultiStore ? {
+        discount: 0,
+        buy2_free1_discount: 0,
+        buy3_free1_discount: 0,
+        custom_discount: 0,
+        staff_discount: 0,
+        cash_received: 0
+      } : {}),
+      _isStoreScopedView: isSplitMultiStore,
+      _originalStore: rec.store
+    };
+  }
+
+  const rawItems = Array.isArray(rec.items) ? rec.items : [];
+  const hasPerItemStore = rawItems.some(it => it && (it.store_id || it.storeId));
+  if (hasPerItemStore) {
+    const filteredItems = rawItems.filter(it => {
+      const itemStore = it?.store_id || it?.storeId || rec.store;
+      return itemStore === targetStore;
+    });
+    if (filteredItems.length === 0) return null;
+    if (filteredItems.length < rawItems.length) {
+      let storeTotal = filteredItems.reduce((sum, it) => {
+        const itemTotal = parseFloat(it.total);
+        if (!isNaN(itemTotal)) return sum + itemTotal;
+        const price = parseFloat(it.price) || 0;
+        const qty = parseInt(it.quantity) || 0;
+        const freeQty = parseInt(it.free_quantity) || 0;
+        return sum + Math.max(0, qty - freeQty) * price;
+      }, 0);
+      if (parseFloat(rec.total) < 0 && storeTotal > 0) {
+        storeTotal = -storeTotal;
+      }
+      return {
+        ...rec,
+        store: targetStore,
+        items: filteredItems,
+        total: storeTotal,
+        discount: 0,
+        buy2_free1_discount: 0,
+        buy3_free1_discount: 0,
+        custom_discount: 0,
+        staff_discount: 0,
+        cash_received: 0,
+        _isStoreScopedView: true,
+        _originalStore: rec.store
+      };
+    }
+    return rec;
+  }
+
+  if (rec.store === targetStore) {
+    return rec;
+  }
+
+  return null;
+}
+
 function renderReceiptsList(receipts) {
   const container = document.getElementById('receiptsList');
   if (!container) return;
+
+  const isNonAdminUser = !currentEmployee || !currentEmployee.isAdmin;
+  const nonAdminStore = isNonAdminUser ? (currentEmployee?.store || currentStore) : null;
+  const displayReceipts = (receipts || [])
+    .map(rec => (isNonAdminUser && nonAdminStore) ? getReceiptForStore(rec, nonAdminStore) : rec)
+    .filter(Boolean);
   
-  if (!receipts || !receipts.length) {
+  if (displayReceipts.length === 0) {
     container.innerHTML = '<div style="text-align:center; padding:30px;">No receipts found.</div>';
     return;
   }
 
   const grouped = {};
-  receipts.forEach(rec => {
+  displayReceipts.forEach(rec => {
     const ts = rec.timestamp;
     if (!ts) return;
     const dateObj = new Date(ts);
     if (isNaN(dateObj.getTime())) return;
-    const dateKey = dateObj.toISOString().split('T')[0];
+    const dateKey = getLocalDateString(dateObj);
     if (!grouped[dateKey]) grouped[dateKey] = [];
     grouped[dateKey].push(rec);
   });
@@ -9991,17 +10070,19 @@ function renderReceiptsList(receipts) {
       itemsHtml += '</div>';
 
       let discountsHtml = '';
-      const discount = parseFloat(rec.discount) || 0;
-      const buy2Free1 = parseFloat(rec.buy2_free1_discount) || 0;
-      const buy3Free1 = parseFloat(rec.buy3_free1_discount) || 0;
-      const customDisc = parseFloat(rec.custom_discount) || 0;
-      const staffDisc = parseFloat(rec.staff_discount) || 0;
+      if (!rec._isStoreScopedView) {
+        const discount = parseFloat(rec.discount) || 0;
+        const buy2Free1 = parseFloat(rec.buy2_free1_discount) || 0;
+        const buy3Free1 = parseFloat(rec.buy3_free1_discount) || 0;
+        const customDisc = parseFloat(rec.custom_discount) || 0;
+        const staffDisc = parseFloat(rec.staff_discount) || 0;
 
-      if (discount > 0) discountsHtml += `<div class="receipt-discount-row"><span>🎲 Lucky Draw Discount</span><span>-RM ${discount.toFixed(2)}</span></div>`;
-      if (buy2Free1 > 0) discountsHtml += `<div class="receipt-discount-row"><span>🚗 Car Aromatic Promo</span><span>-RM ${buy2Free1.toFixed(2)}</span></div>`;
-      if (buy3Free1 > 0) discountsHtml += `<div class="receipt-discount-row"><span>🌸 15ml Perfume EDP Promo</span><span>-RM ${buy3Free1.toFixed(2)}</span></div>`;
-      if (customDisc > 0) discountsHtml += `<div class="receipt-discount-row"><span>💰 Custom Discount</span><span>-RM ${customDisc.toFixed(2)}</span></div>`;
-      if (staffDisc > 0) discountsHtml += `<div class="receipt-discount-row"><span>👥 Staff 10% Discount</span><span>-RM ${staffDisc.toFixed(2)}</span></div>`;
+        if (discount > 0) discountsHtml += `<div class="receipt-discount-row"><span>🎲 Lucky Draw Discount</span><span>-RM ${discount.toFixed(2)}</span></div>`;
+        if (buy2Free1 > 0) discountsHtml += `<div class="receipt-discount-row"><span>🚗 Car Aromatic Promo</span><span>-RM ${buy2Free1.toFixed(2)}</span></div>`;
+        if (buy3Free1 > 0) discountsHtml += `<div class="receipt-discount-row"><span>🌸 15ml Perfume EDP Promo</span><span>-RM ${buy3Free1.toFixed(2)}</span></div>`;
+        if (customDisc > 0) discountsHtml += `<div class="receipt-discount-row"><span>💰 Custom Discount</span><span>-RM ${customDisc.toFixed(2)}</span></div>`;
+        if (staffDisc > 0) discountsHtml += `<div class="receipt-discount-row"><span>👥 Staff 10% Discount</span><span>-RM ${staffDisc.toFixed(2)}</span></div>`;
+      }
 
       // ✅ FIX: Use a different variable name - 'receiptTotal' instead of 'total'
       const receiptTotal = parseFloat(rec.total) || 0;
@@ -10054,20 +10135,27 @@ function renderReceiptsList(receipts) {
   document.querySelectorAll('.reprint-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       const txId = btn.dataset.txid;
-      let receipt = cachedReceipts ? cachedReceipts.find(r => r.transaction_id === txId) : null;
+      const scopeStore = isNonAdminUser && nonAdminStore ? nonAdminStore : null;
+      let receipt = displayReceipts.find(r => r.transaction_id === txId)
+        || (cachedReceipts ? cachedReceipts.find(r => r.transaction_id === txId) : null);
       if (!receipt) {
         const receiptElement = btn.closest('.receipt-item');
         if (receiptElement) {
           const txIdSpan = receiptElement.querySelector('.receipt-id');
           if (txIdSpan) {
-            fetchReceiptById(txId).then(r => { if(r) reprintReceipt(r); });
+            fetchReceiptById(txId).then(r => {
+              if (!r) return;
+              const finalReceipt = scopeStore ? getReceiptForStore(r, scopeStore) : r;
+              if (finalReceipt) reprintReceipt(finalReceipt);
+            });
             return;
           }
         }
         showAlertModal('Error', 'Receipt data not found. Please refresh.');
         return;
       }
-      reprintReceipt(receipt);
+      const finalReceipt = scopeStore && !receipt._isStoreScopedView ? (getReceiptForStore(receipt, scopeStore) || receipt) : receipt;
+      reprintReceipt(finalReceipt);
       e.stopPropagation();
     });
   });
