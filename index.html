@@ -4452,6 +4452,8 @@ const PERMISSION_DEFS = [
   { key: 'barcodes', label: '🏷️ Print Barcodes', desc: 'View & print product barcodes' },
   { key: 'promo_voucher', label: '🎟️ Promo Voucher', desc: 'Apply/print promo vouchers' },
   { key: 'stock_alerts', label: '🔔 Stock Alerts', desc: 'Toggle low-stock alerts' },
+  { key: 'view_all_store_items', label: '🌐 View All Store Items', desc: 'View products from all stores (Super Admin only)', superAdminOnly: true },
+  { key: 'irs_reporting', label: '🏦 IRS Reporting', desc: 'Record Card & Alipay sales to IRS report (Super Admin only)', superAdminOnly: true },
 ];
 
 const STORE_ADMIN_DEFAULT_PERMISSIONS = {
@@ -4466,6 +4468,8 @@ const STORE_ADMIN_DEFAULT_PERMISSIONS = {
   barcodes: true,
   promo_voucher: true,
   stock_alerts: true,
+  view_all_store_items: false,
+  irs_reporting: false,
 };
 
 const STAFF_DEFAULT_PERMISSIONS = {
@@ -4480,6 +4484,8 @@ const STAFF_DEFAULT_PERMISSIONS = {
   barcodes: true,
   promo_voucher: true,
   stock_alerts: false,
+  view_all_store_items: false,
+  irs_reporting: false,
 };
 
 function resolveEmployeeRole(emp) {
@@ -4502,7 +4508,14 @@ function resolveEmployeeRole(emp) {
 }
 
 function getDefaultPermissionsForRole(role) {
-  if (role === 'super_admin' || role === 'store_admin') {
+  if (role === 'super_admin') {
+    return {
+      ...STORE_ADMIN_DEFAULT_PERMISSIONS,
+      view_all_store_items: true,
+      irs_reporting: true,
+    };
+  }
+  if (role === 'store_admin') {
     return { ...STORE_ADMIN_DEFAULT_PERMISSIONS };
   }
   return { ...STAFF_DEFAULT_PERMISSIONS };
@@ -4510,7 +4523,13 @@ function getDefaultPermissionsForRole(role) {
 
 function normalizeEmployeePermissions(rawPerms, role) {
   const defaults = getDefaultPermissionsForRole(role);
-  if (role === 'super_admin') return { ...STORE_ADMIN_DEFAULT_PERMISSIONS };
+  if (role === 'super_admin') {
+    return {
+      ...STORE_ADMIN_DEFAULT_PERMISSIONS,
+      view_all_store_items: true,
+      irs_reporting: true,
+    };
+  }
   let parsed = rawPerms;
   if (typeof parsed === 'string') {
     try { parsed = JSON.parse(parsed); } catch (e) { parsed = null; }
@@ -4531,6 +4550,12 @@ function hasPermission(permKey, emp = currentEmployee) {
   if (role === 'super_admin') return true;
   const perms = normalizeEmployeePermissions(emp.permissions, role);
   return Boolean(perms[permKey]);
+}
+
+function canViewAllStoreItems(emp = currentEmployee) {
+  if (!emp) return false;
+  if (emp.isAdmin || resolveEmployeeRole(emp) === 'super_admin') return true;
+  return hasPermission('view_all_store_items', emp);
 }
 
 function isMissingEmployeeRoleColumnError(err) {
@@ -4559,7 +4584,7 @@ function renderPermissionCheckboxes(role, initialPerms = null, editorIsSuperAdmi
 
   const allowedDefs = editorIsSuperAdmin
     ? PERMISSION_DEFS
-    : PERMISSION_DEFS.filter(def => def.key !== 'manage_staff' && hasPermission(def.key));
+    : PERMISSION_DEFS.filter(def => !def.superAdminOnly && def.key !== 'manage_staff' && hasPermission(def.key));
 
   if (allowedDefs.length === 0) {
     container.innerHTML = '<div style="grid-column:1/-1; color:#64748b; font-size:0.85rem;">No delegable permissions available.</div>';
@@ -4568,11 +4593,18 @@ function renderPermissionCheckboxes(role, initialPerms = null, editorIsSuperAdmi
 
   container.innerHTML = allowedDefs.map(def => {
     const checked = perms[def.key] ? 'checked' : '';
+    const isSaOnly = Boolean(def.superAdminOnly);
+    const borderColor = isSaOnly ? '#c4b5fd' : '#cbd5e1';
+    const bgColor = isSaOnly ? '#f5f3ff' : 'white';
+    const accentColor = isSaOnly ? '#7c3aed' : '#059669';
+    const badge = isSaOnly
+      ? `<span style="display:inline-block; background:#ede9fe; color:#6d28d9; font-size:0.62rem; font-weight:700; padding:1px 6px; border-radius:8px; margin-left:4px; vertical-align:middle;">SUPER ADMIN</span>`
+      : '';
     return `
-      <label style="display:flex; align-items:flex-start; gap:8px; background:white; border:1px solid #cbd5e1; border-radius:10px; padding:8px 10px; cursor:pointer; font-size:0.82rem;">
-        <input type="checkbox" class="emp-perm-checkbox" data-perm="${def.key}" ${checked} style="width:17px; height:17px; margin-top:2px; accent-color:#059669; cursor:pointer;">
+      <label style="display:flex; align-items:flex-start; gap:8px; background:${bgColor}; border:1px solid ${borderColor}; border-radius:10px; padding:8px 10px; cursor:pointer; font-size:0.82rem;">
+        <input type="checkbox" class="emp-perm-checkbox" data-perm="${def.key}" ${isSaOnly ? 'data-super-admin-only="true"' : ''} ${checked} style="width:17px; height:17px; margin-top:2px; accent-color:${accentColor}; cursor:pointer;">
         <span>
-          <strong style="display:block; color:#0f172a;">${escapeHtml(def.label)}</strong>
+          <strong style="display:block; color:#0f172a;">${escapeHtml(def.label)}${badge}</strong>
           <span style="display:block; color:#64748b; font-size:0.72rem;">${escapeHtml(def.desc)}</span>
         </span>
       </label>
@@ -4580,11 +4612,12 @@ function renderPermissionCheckboxes(role, initialPerms = null, editorIsSuperAdmi
   }).join('');
 }
 
-function readPermissionCheckboxes(role) {
+function readPermissionCheckboxes(role, existingPerms = null) {
   const base = getDefaultPermissionsForRole(role);
   const editorIsSuperAdmin = Boolean(currentEmployee && resolveEmployeeRole(currentEmployee) === 'super_admin');
   const container = document.getElementById('employeePermissionCheckboxes');
   const out = { ...base };
+  const normalizedExisting = existingPerms ? normalizeEmployeePermissions(existingPerms, role) : null;
   if (container) {
     const boxes = container.querySelectorAll('.emp-perm-checkbox');
     boxes.forEach(cb => {
@@ -4594,7 +4627,10 @@ function readPermissionCheckboxes(role) {
   }
   if (!editorIsSuperAdmin) {
     PERMISSION_DEFS.forEach(def => {
-      if (def.key === 'manage_staff' || !hasPermission(def.key)) {
+      if (def.superAdminOnly) {
+        // Preserve whatever Super Admin previously configured on existing accounts; false for new staff
+        out[def.key] = normalizedExisting ? Boolean(normalizedExisting[def.key]) : false;
+      } else if (def.key === 'manage_staff' || !hasPermission(def.key)) {
         out[def.key] = false;
       }
     });
@@ -6208,8 +6244,8 @@ function applyRoleBasedUI() {
   // ============================================================
   const storeFilterBtn = document.getElementById('storeFilterToggleBtn');
   if (storeFilterBtn) {
-    if (currentEmployee.isAdmin) {
-      storeFilterBtn.style.display = currentEmployee.isAdmin ? 'inline-flex' : 'none';
+    if (canViewAllStoreItems()) {
+      storeFilterBtn.style.display = 'inline-flex';
 
       if (inventoryMode) {
         storeFilterBtn.textContent = showAllProductsInInventory
@@ -7282,7 +7318,8 @@ async function fetchProductsFromSheet(force = false) {
   try {
     productsLoadError = false;
     const isNonAdmin = !!currentEmployee && !currentEmployee.isAdmin;
-    if (isNonAdmin && !currentEmployee.store) {
+    const viewAll = canViewAllStoreItems();
+    if (isNonAdmin && !currentEmployee.store && !viewAll) {
       currentStore = '';
       products = [];
       hasLoadedProductsOnce = true;
@@ -7297,11 +7334,11 @@ async function fetchProductsFromSheet(force = false) {
     const storeSelectEl = document.getElementById('storeSelect');
     if (storeSelectEl && isNonAdmin) storeSelectEl.value = store;
 
-    console.log(`📦 Loading inventory from store_inventory for store: ${store || 'all'}`);
+    console.log(`📦 Loading inventory from store_inventory for store: ${viewAll ? 'all' : (store || 'all')}`);
 
     const [productsRes, invRows] = await Promise.all([
       fetchProductsRowsWithOptionalImage(),
-      fetchAllStoreInventoryRows(isNonAdmin ? store : null)
+      fetchAllStoreInventoryRows(viewAll ? null : store)
     ]);
 
     if (productsRes.error) throw productsRes.error;
@@ -7309,7 +7346,7 @@ async function fetchProductsFromSheet(force = false) {
     const invByProduct = buildInventoryByProductMap(invRows);
     let rawRows = productsRes.data || [];
 
-    if (isNonAdmin) {
+    if (!viewAll) {
       rawRows = rawRows.filter(p => {
         const storeInv = invByProduct.get(String(p.id))?.[store];
         if (storeInv) return storeInv.is_available === true;
@@ -7317,7 +7354,7 @@ async function fetchProductsFromSheet(force = false) {
       });
     }
 
-    // ✅ Build product objects strictly scoped for non-admins + auto-generate SKU & EAN-8 barcode
+    // ✅ Build product objects scoped to store unless user has View All Store Items permission
     const usedBarcodes = new Set();
     const usedSkus = new Set();
     products = rawRows.map(p => {
@@ -7325,7 +7362,7 @@ async function fetchProductsFromSheet(force = false) {
       const rawInv = invByProduct.get(String(p.id)) || {};
       const inventory = {};
 
-      if (isNonAdmin) {
+      if (!viewAll) {
         const storeInv = rawInv[store];
         inventory[store] = storeInv
           ? { stock: parseInt(storeInv.stock, 10) || 0, is_available: storeInv.is_available === true }
@@ -7339,11 +7376,14 @@ async function fetchProductsFromSheet(force = false) {
         });
       }
 
+      const fallbackStoreStock = (viewAll && p.assigned_store && inventory[p.assigned_store])
+        ? inventory[p.assigned_store].stock
+        : 0;
       const product = {
         id: p.id,
         name: p.name,
         price: parseFloat(p.price),
-        stock: (inventory[store] && inventory[store].stock) || 0,
+        stock: (inventory[store] && inventory[store].stock) || fallbackStoreStock,
         category: p.category || "General",
         image_url: isSafeImageUrl(p.image_url) ? p.image_url.trim() : null,
         sku: codes.sku,
@@ -7595,8 +7635,8 @@ function renderProductGrid() {
   // Apply store-specific filters (no product categories)
   let filtered = products.slice();
 
-  // 1. Store filter (always active for non-admin; active by default for admin unless Show All is toggled)
-  if ((currentEmployee && !currentEmployee.isAdmin) || (inventoryMode ? !showAllProductsInInventory : storeFilterActive)) {
+  // 1. Store filter (locked unless user is Super Admin or has View All Store Items permission)
+  if ((currentEmployee && !canViewAllStoreItems()) || (inventoryMode ? !showAllProductsInInventory : storeFilterActive)) {
     filtered = filtered.filter(p => isProductAvailableAtStore(p, currentStore));
   }
 
@@ -7814,7 +7854,7 @@ function renderProductGrid() {
     }
 
     let assignedBadge = '';
-    if (currentEmployee && currentEmployee.isAdmin && !storeFilterActive && prod.assigned_store) {
+    if (currentEmployee && canViewAllStoreItems() && !storeFilterActive && prod.assigned_store) {
       const s = stores.find(x => x.store_id === prod.assigned_store);
       const name = s ? s.name : prod.assigned_store;
       const emoji = getStoreEmoji(prod.assigned_store);
@@ -12222,18 +12262,18 @@ function isAdminOnBehalfForIRS(transaction) {
 
   if (actorId && Array.isArray(cachedEmployees) && cachedEmployees.length > 0) {
     const emp = cachedEmployees.find(e => String(e.id).trim() === actorId);
-    if (emp) return isEmployeeRecordAdmin(emp);
+    if (emp) return isEmployeeRecordAdmin(emp) || hasPermission('irs_reporting', emp);
   }
 
   if (currentEmployee && actorId && String(currentEmployee.id).trim() === actorId) {
-    return !!currentEmployee.isAdmin;
+    return !!currentEmployee.isAdmin || hasPermission('irs_reporting', currentEmployee);
   }
 
   if (actorId || actorName) {
     return isEmployeeAdminByIdOrName(actorId, actorName);
   }
 
-  return !!(currentEmployee && currentEmployee.isAdmin);
+  return !!(currentEmployee && (currentEmployee.isAdmin || hasPermission('irs_reporting', currentEmployee)));
 }
 
 function getReceiptForStore(rec, targetStore) {
@@ -13569,18 +13609,25 @@ async function renderEmployeeList() {
         `;
       } else {
         const empPerms = normalizeEmployeePermissions(emp.permissions, empRole);
-        const enabledDefs = PERMISSION_DEFS.filter(d => empPerms[d.key]);
-        const restrictedDefs = PERMISSION_DEFS.filter(d => !empPerms[d.key]);
-        const chips = enabledDefs.map(d =>
-          `<span style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:10px; font-size:0.68rem; font-weight:600;">${escapeHtml(d.label.replace(/^[^\s]+\s/, ''))}</span>`
-        ).join('');
+        const visibleDefs = isSuperAdminViewer
+          ? PERMISSION_DEFS
+          : PERMISSION_DEFS.filter(d => !d.superAdminOnly);
+        const enabledDefs = visibleDefs.filter(d => empPerms[d.key]);
+        const restrictedDefs = visibleDefs.filter(d => !empPerms[d.key]);
+        const chips = enabledDefs.map(d => {
+          const isSaOnly = Boolean(d.superAdminOnly);
+          const chipStyle = isSaOnly
+            ? 'background:#ede9fe; color:#6d28d9;'
+            : 'background:#dcfce7; color:#166534;';
+          return `<span style="${chipStyle} padding:2px 8px; border-radius:10px; font-size:0.68rem; font-weight:600;">${escapeHtml(d.label.replace(/^[^\s]+\s/, ''))}</span>`;
+        }).join('');
         const restrictedNote = restrictedDefs.length > 0
           ? `<span style="font-size:0.72rem; color:#b91c1c; font-weight:600;"> · ${restrictedDefs.length} restricted</span>`
           : `<span style="font-size:0.72rem; color:#047857; font-weight:600;"> · All store features</span>`;
         accessBadge = `
           <div style="margin-top: 6px;">
             <div style="font-size: 0.75rem; color: #475569; margin-bottom: 4px;">
-              <strong>Access (${enabledDefs.length}/${PERMISSION_DEFS.length})</strong>${restrictedNote}
+              <strong>Access (${enabledDefs.length}/${visibleDefs.length})</strong>${restrictedNote}
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:4px;">${chips || '<span style="font-size:0.72rem; color:#94a3b8;">POS checkout only</span>'}</div>
           </div>
@@ -13901,7 +13948,9 @@ function openEmployeeFormModal(employee = null) {
   const resetDefaultPermsBtn = document.getElementById('resetDefaultPermsBtn');
   if (selectAllPermsBtn) {
     selectAllPermsBtn.onclick = () => {
-      document.querySelectorAll('#employeePermissionCheckboxes .emp-perm-checkbox').forEach(cb => { cb.checked = true; });
+      document.querySelectorAll('#employeePermissionCheckboxes .emp-perm-checkbox').forEach(cb => {
+        if (cb.dataset.superAdminOnly !== 'true') cb.checked = true;
+      });
     };
   }
   if (clearAllPermsBtn) {
@@ -13940,10 +13989,11 @@ async function saveEmployee() {
     ? null
     : (isSuperAdminViewer ? (storeSelect.value || null) : lockedStore);
   const isAdminDbFlag = (role === 'super_admin' || role === 'store_admin');
+  const employeeId = saveBtn.dataset.employeeId ? parseInt(saveBtn.dataset.employeeId) : null;
+  const existingTargetEmp = employeeId ? cachedEmployees.find(e => e.id === employeeId) : null;
   const permissions = role === 'super_admin'
     ? null
-    : readPermissionCheckboxes(role);
-  const employeeId = saveBtn.dataset.employeeId ? parseInt(saveBtn.dataset.employeeId) : null;
+    : readPermissionCheckboxes(role, existingTargetEmp ? existingTargetEmp.permissions : null);
 
   if (!isSuperAdminViewer && (!lockedStore || !hasPermission('manage_staff'))) {
     errorDiv.innerText = '❌ You do not have permission to manage staff.';
@@ -19507,7 +19557,7 @@ function toggleInventoryMode() {
     if (editProductBtn) { editProductBtn.style.display = 'inline-flex'; editProductBtn.textContent = '📦 Shop Products'; }
     if (lowStockBtn) lowStockBtn.style.display = 'inline-flex';
     if (storeFilterBtn) {
-      storeFilterBtn.style.display = currentEmployee.isAdmin ? 'inline-flex' : 'none';
+      storeFilterBtn.style.display = canViewAllStoreItems() ? 'inline-flex' : 'none';
       showAllProductsInInventory = false;
       storeFilterBtn.textContent = '🏪 Store Filter: ON';
       storeFilterBtn.classList.remove('active');
@@ -19527,7 +19577,7 @@ function toggleInventoryMode() {
     }
     if (lowStockBtn) lowStockBtn.style.display = 'none';
     if (storeFilterBtn) {
-      storeFilterBtn.style.display = currentEmployee.isAdmin ? 'inline-flex' : 'none';
+      storeFilterBtn.style.display = canViewAllStoreItems() ? 'inline-flex' : 'none';
       showAllProductsInInventory = false;
       storeFilterBtn.textContent = storeFilterActive ? '🏪 Store Filter: ON' : '🏪 Store Filter: OFF (All Products)';
       storeFilterBtn.classList.toggle('active', !storeFilterActive);
