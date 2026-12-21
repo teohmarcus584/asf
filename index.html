@@ -13609,7 +13609,7 @@ async function renderEmployeeList() {
         `;
       } else {
         const empPerms = normalizeEmployeePermissions(emp.permissions, empRole);
-        const visibleDefs = isSuperAdminViewer
+        const visibleDefs = isAdminViewer
           ? PERMISSION_DEFS
           : PERMISSION_DEFS.filter(d => !d.superAdminOnly);
         const enabledDefs = visibleDefs.filter(d => empPerms[d.key]);
