@@ -4733,8 +4733,9 @@ const MASTER_LOCATION_STORAGE_BUCKET = 'payment-docs';
 const MASTER_LOCATION_STORAGE_PATH = 'system-config/master-location.json';
 const MASTER_DEFAULT_RADIUS_METERS = 100;
 const MASTER_REFRESH_INTERVAL_MS = 30000;
-const CHECKOUT_GPS_FRESH_MS = 45000;
-const CHECKOUT_GPS_ERROR_COOLDOWN_MS = 5000;
+const CART_GPS_POLL_INTERVAL_MS = 3000;
+const CHECKOUT_GPS_FRESH_MS = 10000;
+const CHECKOUT_GPS_ERROR_COOLDOWN_MS = 2500;
 
 let masterLocationConfig = {
   enabled: true,
@@ -4751,6 +4752,8 @@ let masterLocationLoadPromise = null;
 let masterLocationHasDbColumns = null;
 let masterLocationControlsBound = false;
 let masterLocationAutoFollowInFlight = false;
+let cartLocationPollInterval = null;
+let cartLocationVisibilityListenerBound = false;
 
 const checkoutLocationCache = {
   status: 'idle', // 'idle' | 'detecting' | 'ready' | 'error'
@@ -5056,9 +5059,9 @@ function getActiveGeofenceTarget() {
 }
 
 function startBackgroundLocationCheck(options = {}) {
-  const { force = false, trigger = 'manual', timeoutMs = 10000 } = options;
+  const { force = false, trigger = 'manual', timeoutMs = 10000, silent = false } = options;
 
-  if (trigger === 'cart' && isCurrentUserSuperAdmin()) {
+  if ((trigger === 'cart' || trigger === 'cart_poll') && isCurrentUserSuperAdmin()) {
     return Promise.resolve({ skipped: true });
   }
 
@@ -5083,9 +5086,13 @@ function startBackgroundLocationCheck(options = {}) {
     return Promise.resolve({ error: 'unavailable' });
   }
 
-  checkoutLocationCache.status = 'detecting';
-  checkoutLocationCache.error = null;
-  updateCartGeoStatusUI();
+  // During silent 3-second polling, keep showing the last valid distance so the UI does not flicker
+  const keepPreviousReady = silent && checkoutLocationCache.status === 'ready' && checkoutLocationCache.coords;
+  if (!keepPreviousReady) {
+    checkoutLocationCache.status = 'detecting';
+    checkoutLocationCache.error = null;
+    updateCartGeoStatusUI();
+  }
 
   const promise = new Promise((resolve) => {
     let settled = false;
@@ -5097,10 +5104,14 @@ function startBackgroundLocationCheck(options = {}) {
       if (val && val.coords) {
         recordDetectedUserLocation(val.coords);
       } else {
-        checkoutLocationCache.status = 'error';
-        checkoutLocationCache.error = val?.error || 'unavailable';
-        checkoutLocationCache.timestamp = Date.now();
-        updateCartGeoStatusUI();
+        const errCode = val?.error || 'unavailable';
+        const hasRecentFix = keepPreviousReady && (Date.now() - checkoutLocationCache.timestamp) <= 15000;
+        if (!(silent && errCode !== 'denied' && hasRecentFix)) {
+          checkoutLocationCache.status = 'error';
+          checkoutLocationCache.error = errCode;
+          checkoutLocationCache.timestamp = Date.now();
+          updateCartGeoStatusUI();
+        }
       }
       resolve(val);
     };
@@ -5116,8 +5127,8 @@ function startBackgroundLocationCheck(options = {}) {
         },
         {
           enableHighAccuracy: true,
-          timeout: Math.max(3000, timeoutMs - 500),
-          maximumAge: force ? 5000 : 15000
+          timeout: Math.max(2000, timeoutMs - 300),
+          maximumAge: trigger === 'cart_poll' ? 0 : (force ? 5000 : 15000)
         }
       );
     } catch (e) {
@@ -5127,6 +5138,75 @@ function startBackgroundLocationCheck(options = {}) {
 
   checkoutLocationCache.promise = promise;
   return promise;
+}
+
+function stopCartLocationPolling() {
+  if (cartLocationPollInterval) {
+    clearInterval(cartLocationPollInterval);
+    cartLocationPollInterval = null;
+  }
+}
+
+function runCartLocationPollTick() {
+  if (!currentEmployee || isCurrentUserSuperAdmin() || !Array.isArray(cart) || cart.length === 0) {
+    stopCartLocationPolling();
+    return;
+  }
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+    stopCartLocationPolling();
+    return;
+  }
+  // Keep Master Location config reasonably fresh (internally throttled to MASTER_REFRESH_INTERVAL_MS)
+  loadMasterLocationConfig(false, 2500).catch(() => {});
+
+  // If permission was previously denied, check permissions API before retrying so we recover cleanly when re-enabled
+  if (checkoutLocationCache.error === 'denied' && navigator.permissions && typeof navigator.permissions.query === 'function') {
+    navigator.permissions.query({ name: 'geolocation' })
+      .then((perm) => {
+        if (perm && perm.state !== 'denied') {
+          startBackgroundLocationCheck({ force: true, trigger: 'cart_poll', timeoutMs: 2800, silent: true });
+        }
+      })
+      .catch(() => {
+        startBackgroundLocationCheck({ force: true, trigger: 'cart_poll', timeoutMs: 2800, silent: true });
+      });
+    return;
+  }
+
+  startBackgroundLocationCheck({ force: true, trigger: 'cart_poll', timeoutMs: 2800, silent: true });
+}
+
+function syncCartLocationPolling() {
+  if (!cartLocationVisibilityListenerBound && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    cartLocationVisibilityListenerBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        stopCartLocationPolling();
+      } else {
+        syncCartLocationPolling();
+        if (currentEmployee && !isCurrentUserSuperAdmin() && Array.isArray(cart) && cart.length > 0) {
+          runCartLocationPollTick();
+        }
+      }
+    });
+  }
+
+  const shouldPoll = Boolean(
+    currentEmployee &&
+    !isCurrentUserSuperAdmin() &&
+    Array.isArray(cart) &&
+    cart.length > 0 &&
+    (typeof document === 'undefined' || document.visibilityState !== 'hidden')
+  );
+
+  if (!shouldPoll) {
+    stopCartLocationPolling();
+    return;
+  }
+
+  if (!cartLocationPollInterval) {
+    cartLocationPollInterval = setInterval(runCartLocationPollTick, CART_GPS_POLL_INTERVAL_MS);
+  }
 }
 
 function updateCartGeoStatusUI() {
@@ -5679,6 +5759,7 @@ async function tryResumePosSession(storesList = []) {
 }
 
 function clearPosAuthSession() {
+  stopCartLocationPolling();
   try {
     sessionStorage.removeItem(POS_AUTH_SESSION_KEY);
     localStorage.removeItem(POS_AUTH_SESSION_KEY);
@@ -8711,6 +8792,7 @@ function updateCartUI() {
     totalSpan.innerText = `RM 0.00`;
 	renderCartStoreSplit();
     updateCartGeoStatusUI();
+    syncCartLocationPolling();
     return;
   }
 
@@ -8986,6 +9068,7 @@ function updateCartUI() {
   totalSpan.innerText = `RM ${total.toFixed(2)}`;
   renderCartStoreSplit();
   updateCartGeoStatusUI();
+  syncCartLocationPolling();
   // Event listeners
   document.querySelectorAll('.qty-btn').forEach(btn => {
     btn.removeEventListener('click', handleQtyClick);
