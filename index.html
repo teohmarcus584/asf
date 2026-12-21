@@ -169,6 +169,7 @@
           <div id="promoBuy2Free1Row" class="summary-row discount-row" style="display: none;"><span><i>🚗</i> Car Aromatic Promo (RM 2)</span><span id="promoBuy2Free1Amount">RM 0.00</span></div>
           <div id="promoBuy3Free1Row" class="summary-row discount-row" style="display: none;"><span><i>🌸</i> 15ml Perfume EDP Promo (RM 8)</span><span id="promoBuy3Free1Amount">RM 0.00</span></div>
           <div id="customDiscountRow" class="summary-row discount-row" style="display: none;"><span><i>💰</i> Custom Discount</span><span id="customDiscountAmount">RM 0.00</span></div>
+          <div id="customPercentDiscountRow" class="summary-row discount-row" style="display: none;"><span><i>🏷️</i> <span id="customPercentDiscountLabel">Percentage Discount</span></span><span id="customPercentDiscountAmount">RM 0.00</span></div>
           <div id="staffDiscountRow" class="summary-row discount-row" style="display: none;"><span><i>👥</i> Staff 10% Discount</span><span id="staffDiscountAmount">RM 0.00</span></div>
           <div class="summary-row total-row"><span>TOTAL</span><span id="totalAmount">RM 0.00</span></div>
         </div>
@@ -453,11 +454,17 @@
     <span class="close-modal" id="closeSpecialPromoModal">×</span>
     <div class="modal-title">🎁 Special Promo</div>
     <div id="promoOptions">
-      <button id="promoBuy2Free1Perfume" class="modal-btn modal-btn-primary promo-option-btn">🚗 CAR AROMATIC PROMO (RM 2)</button>
-      <button id="promoBuy3Free1ExcludePerfume" class="modal-btn modal-btn-primary promo-option-btn">🌸 15ML PERFUME EDP PROMO (RM 8)</button>
+      <div class="custom-discount-section" style="margin-top: 4px; border-top: none; padding-top: 0;">
+        <label for="customPercentPromoValue">Custom Percentage Discount (%)</label>
+        <div class="currency-input">
+          <span class="currency-symbol">%</span>
+          <input type="number" id="customPercentPromoValue" class="modal-input currency-field" placeholder="0" step="0.1" min="0" max="100">
+        </div>
+        <button id="applyCustomPercentPromoBtn" class="modal-btn modal-btn-primary apply-btn" style="background: #0a7b3c;">🏷️ Apply Percentage Discount</button>
+      </div>
       <button id="promoStaffPurchase" class="modal-btn modal-btn-primary promo-option-btn">👥 STAFF PURCHASE 10%</button>
       <div class="custom-discount-section">
-        <label>Custom Discount (RM)</label>
+        <label for="customPromoValue">Custom Discount (RM)</label>
         <div class="currency-input">
           <span class="currency-symbol">RM</span>
           <input type="number" id="customPromoValue" class="modal-input currency-field" placeholder="0.00" step="0.01" min="0">
@@ -649,12 +656,12 @@
         <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 4px;">Enter a 4-digit numeric PIN</div>
       </div>
 
-      <div class="filter-group" style="margin-bottom: 16px;">
-        <label style="font-weight: 600; color: #1e293b; font-size: 0.95rem;">Assign to Store</label>
+      <div class="filter-group" id="employeeStoreGroup" style="margin-bottom: 16px;">
+        <label style="font-weight: 600; color: #1e293b; font-size: 0.95rem;">Assign to Store <span style="color: #ef4444;">*</span></label>
         <select id="employeeStoreSelect" class="modal-input" style="width: 100%; padding: 12px 16px; border-radius: 12px; border: 2px solid #e2e8f0; font-size: 1rem; background: white;">
-          <option value="">-- Select Store (optional) --</option>
+          <option value="">-- Select Store --</option>
         </select>
-        <div id="employeeStoreHint" style="font-size: 0.8rem; color: #94a3b8; margin-top: 4px;">Leave empty for admin users</div>
+        <div id="employeeStoreHint" style="font-size: 0.8rem; color: #94a3b8; margin-top: 4px;">Required for Store Admin and Staff</div>
       </div>
 
       <div class="filter-group" id="employeeRoleGroup" style="margin-bottom: 16px;">
@@ -4216,6 +4223,7 @@ let discountAmount = 0;
 let buy2Free1Discount = 0;
 let buy3Free1Discount = 0;
 let customDiscount = 0;
+let customPercentDiscount = 0;
 let staffDiscountActive = false;
 let staffDiscount = 0;
 let claimedReceiptInfo = null;
@@ -4264,6 +4272,9 @@ const promoBuy3Free1Row = document.getElementById('promoBuy3Free1Row');
 const promoBuy3Free1Amount = document.getElementById('promoBuy3Free1Amount');
 const customDiscountRow = document.getElementById('customDiscountRow');
 const customDiscountAmount = document.getElementById('customDiscountAmount');
+const customPercentDiscountRow = document.getElementById('customPercentDiscountRow');
+const customPercentDiscountLabel = document.getElementById('customPercentDiscountLabel');
+const customPercentDiscountAmount = document.getElementById('customPercentDiscountAmount');
 const staffDiscountRow = document.getElementById('staffDiscountRow');
 const staffDiscountAmount = document.getElementById('staffDiscountAmount');
 const searchInput = document.getElementById('searchInput');
@@ -6348,6 +6359,7 @@ async function switchToEmployee(newEmployee) {
   buy2Free1Discount = 0;
   buy3Free1Discount = 0;
   customDiscount = 0;
+  customPercentDiscount = 0;
   staffDiscountActive = false;
   staffDiscount = 0;
   selectedCustomer = null;
@@ -9183,6 +9195,7 @@ function clearCart() {
   buy2Free1Discount = 0;
   buy3Free1Discount = 0;
   customDiscount = 0;
+  customPercentDiscount = 0;
   staffDiscountActive = false;
   staffDiscount = 0;
   claimedReceiptInfo = null;
@@ -9197,6 +9210,7 @@ function clearPromo() {
   buy2Free1Discount = 0;
   buy3Free1Discount = 0;
   customDiscount = 0;
+  customPercentDiscount = 0;
   staffDiscountActive = false;
   staffDiscount = 0;
   updateCartUI();
@@ -9211,12 +9225,14 @@ function updateCartUI() {
     buy2Free1Discount = 0;
     buy3Free1Discount = 0;
     customDiscount = 0;
+    customPercentDiscount = 0;
     staffDiscountActive = false;
     staffDiscount = 0;
     discountRow.style.display = 'none';
     promoBuy2Free1Row.style.display = 'none';
     promoBuy3Free1Row.style.display = 'none';
     customDiscountRow.style.display = 'none';
+    if (customPercentDiscountRow) customPercentDiscountRow.style.display = 'none';
     if (staffDiscountRow) staffDiscountRow.style.display = 'none';
     totalSpan.innerText = `RM 0.00`;
 	renderCartStoreSplit();
@@ -9457,9 +9473,14 @@ function updateCartUI() {
     staffDiscount = 0;
   }
 
+  // Calculate custom percentage discount
+  const customPercentDiscountValue = customPercentDiscount > 0
+    ? Math.round((subtotal * (customPercentDiscount / 100)) * 100) / 100
+    : 0;
+
   // Calculate total with all discounts
-  const totalPromoDiscount = buy2Free1Discount + buy3Free1Discount + customDiscount + staffDiscount;
-  const total = subtotal - discountAmount - totalPromoDiscount;
+  const totalPromoDiscount = buy2Free1Discount + buy3Free1Discount + customDiscount + customPercentDiscountValue + staffDiscount;
+  const total = Math.max(0, subtotal - discountAmount - totalPromoDiscount);
 
   // Update discount rows (Lucky Draw hidden at checkout)
   discountRow.style.display = 'none';
@@ -9483,6 +9504,19 @@ function updateCartUI() {
     customDiscountAmount.innerText = `RM ${customDiscount.toFixed(2)}`;
   } else {
     customDiscountRow.style.display = 'none';
+  }
+
+  if (customPercentDiscountRow && customPercentDiscountAmount) {
+    if (customPercentDiscountValue > 0) {
+      customPercentDiscountRow.style.display = 'flex';
+      if (customPercentDiscountLabel) {
+        const pctLabel = Number.isInteger(customPercentDiscount) ? String(customPercentDiscount) : customPercentDiscount.toFixed(1).replace(/\.0$/, '');
+        customPercentDiscountLabel.textContent = `Custom Discount (${pctLabel}%)`;
+      }
+      customPercentDiscountAmount.innerText = `RM ${customPercentDiscountValue.toFixed(2)}`;
+    } else {
+      customPercentDiscountRow.style.display = 'none';
+    }
   }
 
   if (staffDiscountRow && staffDiscountAmount) {
@@ -9803,20 +9837,25 @@ async function startCheckout() {
   if (staffDiscountActive) {
     effectiveStaffDiscount = subtotal * 0.10;
   }
+  const effectiveCustomPercentAmount = customPercentDiscount > 0
+    ? Math.round((subtotal * (customPercentDiscount / 100)) * 100) / 100
+    : 0;
+  const effectiveCustomDiscount = (customDiscount || 0) + effectiveCustomPercentAmount;
   
-  const totalAmount = subtotal - discountAmount - (buy2Free1Discount + buy3Free1Discount + customDiscount + effectiveStaffDiscount);
+  const totalAmount = Math.max(0, subtotal - discountAmount - (buy2Free1Discount + buy3Free1Discount + effectiveCustomDiscount + effectiveStaffDiscount));
   
   console.log('💰 Checkout total:', {
     subtotal,
     discountAmount,
     buy2Free1Discount,
     buy3Free1Discount,
-    customDiscount,
+    customDiscount: effectiveCustomDiscount,
+    customPercentDiscount,
     staffDiscount: effectiveStaffDiscount,
     totalAmount
   });
   
-  pendingTransaction = { totalAmount };
+  pendingTransaction = { totalAmount, effectiveCustomDiscount };
   showPaymentModal(totalAmount);
 }
 function showPaymentModal(totalAmount) {
@@ -10304,7 +10343,7 @@ async function completeCheckout(paymentMethod, cashReceived) {
       discount: discountAmount || 0,
       buy2_free1_discount: buy2Free1Discount || 0,
       buy3_free1_discount: buy3Free1Discount || 0,
-      custom_discount: customDiscount || 0,
+      custom_discount: pendingTransaction?.effectiveCustomDiscount ?? (customDiscount || 0),
       staff_discount: staffDiscount || 0,
       prize_claimed: claimedReceiptInfo || null,
       customer_id: customerId,
@@ -14233,7 +14272,7 @@ function populateEmployeeStoreSelect() {
 
   select.disabled = false;
   const currentValue = select.value;
-  select.innerHTML = '<option value="">-- Select Store (optional) --</option>';
+  select.innerHTML = '<option value="">-- Select Store --</option>';
   
   const activeStores = stores.filter(s => s.is_active !== false);
   activeStores.forEach(store => {
@@ -14243,14 +14282,8 @@ function populateEmployeeStoreSelect() {
     select.appendChild(option);
   });
   
-  // Add "All Stores" option
-  const allOption = document.createElement('option');
-  allOption.value = '';
-  allOption.textContent = '🌍 All Stores (Admin)';
-  select.prepend(allOption);
-  
-  // Restore previous selection
-  if (currentValue) {
+  // Restore previous selection if still valid
+  if (currentValue && Array.from(select.options).some(opt => opt.value === currentValue)) {
     select.value = currentValue;
   }
 }
@@ -14296,7 +14329,11 @@ function openEmployeeFormModal(employee = null) {
   populateEmployeeStoreSelect();
 
   const applyRoleFormState = (selectedRole, existingPerms = null) => {
+    const storeGroup = document.getElementById('employeeStoreGroup');
     if (adminCheck) adminCheck.checked = (selectedRole === 'super_admin');
+    if (storeGroup) {
+      storeGroup.style.display = (isSuperAdminViewer && selectedRole === 'super_admin') ? 'none' : 'block';
+    }
     if (storeSelect) {
       if (!isSuperAdminViewer) {
         storeSelect.value = lockedStore;
@@ -16142,75 +16179,44 @@ function showCustomerError(msg) {
 function showSpecialPromoModal() {
   document.getElementById('specialPromoModal').style.display = 'flex';
   document.getElementById('promoMessage').style.display = 'none';
-  document.getElementById('customPromoValue').value = '';
+  const pctInput = document.getElementById('customPercentPromoValue');
+  if (pctInput) pctInput.value = customPercentDiscount > 0 ? String(customPercentDiscount) : '';
+  const rmInput = document.getElementById('customPromoValue');
+  if (rmInput) rmInput.value = customDiscount > 0 ? String(customDiscount) : '';
 }
 
-function applyCarAromaticPromo() {
-  const targetCategory = "CAR AROMATIC";
-  const fixedPrice = 2;
-  
-  // ✅ Check category access first
-  // ✅ HIDE: Silently block — pretend the promo doesn't exist
-if (!canAccessCategory(targetCategory)) {
-  document.getElementById('promoMessage').innerText = `No item in category "${targetCategory}" found.`;
-  document.getElementById('promoMessage').style.display = 'block';
-  return;
-}
-
-  const item = cart.find(i => i.product.category === targetCategory);
-  if (!item) {
-    document.getElementById('promoMessage').innerText = `No item in category "${targetCategory}" found.`;
-    document.getElementById('promoMessage').style.display = 'block';
+function applyCustomPercentDiscount() {
+  const promoMsg = document.getElementById('promoMessage');
+  const pctInput = document.getElementById('customPercentPromoValue');
+  const raw = String(pctInput ? pctInput.value : '').trim();
+  const value = parseFloat(raw);
+  if (isNaN(value) || value < 0 || value > 100) {
+    if (promoMsg) {
+      promoMsg.innerText = 'Please enter a valid percentage between 0 and 100.';
+      promoMsg.style.display = 'block';
+    }
     return;
   }
-
-  const discount = item.product.price - fixedPrice;
-  if (discount <= 0) {
-    document.getElementById('promoMessage').innerText = `Item already priced at RM ${fixedPrice} or lower.`;
-    document.getElementById('promoMessage').style.display = 'block';
+  if (value > 0 && cart.length === 0) {
+    if (promoMsg) {
+      promoMsg.innerText = 'Please add items to cart before applying a percentage discount.';
+      promoMsg.style.display = 'block';
+    }
     return;
   }
-
-  buy2Free1Discount = discount;
-  updateCartUI();
-  document.getElementById('specialPromoModal').style.display = 'none';
-}
-
-function apply15mlPerfumeEdpPromo() {
-  const targetCategory = "15ML PERFUME EDP";
-  const fixedPrice = 8;
-  
-  // ✅ Check category access first
-  // ✅ HIDE: Silently block — pretend the promo doesn't exist
-if (!canAccessCategory(targetCategory)) {
-  document.getElementById('promoMessage').innerText = `No item in category "${targetCategory}" found.`;
-  document.getElementById('promoMessage').style.display = 'block';
-  return;
-}
-
-  const item = cart.find(i => i.product.category === targetCategory);
-  if (!item) {
-    document.getElementById('promoMessage').innerText = `No item in category "${targetCategory}" found.`;
-    document.getElementById('promoMessage').style.display = 'block';
-    return;
-  }
-
-  const discount = item.product.price - fixedPrice;
-  if (discount <= 0) {
-    document.getElementById('promoMessage').innerText = `Item already priced at RM ${fixedPrice} or lower.`;
-    document.getElementById('promoMessage').style.display = 'block';
-    return;
-  }
-
-  buy3Free1Discount = discount;
+  customPercentDiscount = Math.round(value * 100) / 100;
   updateCartUI();
   document.getElementById('specialPromoModal').style.display = 'none';
 }
 
 function applyCustomDiscount() {
+  const promoMsg = document.getElementById('promoMessage');
   const value = parseFloat(document.getElementById('customPromoValue').value);
   if (isNaN(value) || value < 0) {
-    showAlertModal('Invalid Discount', 'Please enter a valid discount amount.');
+    if (promoMsg) {
+      promoMsg.innerText = 'Please enter a valid discount amount.';
+      promoMsg.style.display = 'block';
+    }
     return;
   }
   customDiscount = value;
@@ -22073,8 +22079,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // Special promo modal
   document.getElementById('closeSpecialPromoModal').addEventListener('click', () => document.getElementById('specialPromoModal').style.display = 'none');
   document.getElementById('closeSpecialPromoModalBtn').addEventListener('click', () => document.getElementById('specialPromoModal').style.display = 'none');
-  document.getElementById('promoBuy2Free1Perfume').addEventListener('click', applyCarAromaticPromo);
-  document.getElementById('promoBuy3Free1ExcludePerfume').addEventListener('click', apply15mlPerfumeEdpPromo);
+  document.getElementById('applyCustomPercentPromoBtn').addEventListener('click', applyCustomPercentDiscount);
   document.getElementById('applyCustomPromoBtn').addEventListener('click', applyCustomDiscount);
   document.getElementById('promoStaffPurchase').addEventListener('click', applyStaffDiscount);
 
@@ -25251,6 +25256,7 @@ async function switchStore(storeId) {
   buy2Free1Discount = 0;
   buy3Free1Discount = 0;
   customDiscount = 0;
+  customPercentDiscount = 0;
   staffDiscountActive = false;
   staffDiscount = 0;
   selectedCustomer = null;
