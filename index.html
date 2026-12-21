@@ -2862,6 +2862,166 @@ body:not(.admin-mode) #adminReportModal .stat-item.breakdown {
   color: #3b82f6;
 }
 
+/* ==================== PRODUCT PHOTO UPLOAD & THUMBNAILS ==================== */
+#addProductModal .modal-container {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.product-photo-uploader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px dashed #cbd5e1;
+  background: #f8fafc;
+}
+
+.product-photo-preview {
+  width: 84px;
+  height: 84px;
+  flex: 0 0 84px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #eef2f6;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.product-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.product-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  color: #94a3b8;
+}
+
+.product-photo-actions {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.product-photo-hint {
+  font-size: 0.78rem;
+  color: #64748b;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.product-photo-thumb {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #eef2f6;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.product-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.product-photo-thumb.is-empty {
+  color: #94a3b8;
+  font-size: 1.65rem;
+}
+
+.product-photo-thumb.sales-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 10px;
+}
+
+.product-photo-thumb.sales-thumb.is-empty {
+  aspect-ratio: 16 / 9;
+  font-size: 1.5rem;
+}
+
+.product-list .sales-product-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.product-list .product-photo-thumb.sales-thumb,
+.product-list .product-photo-thumb.sales-thumb.is-empty {
+  width: 60px;
+  height: 60px;
+  aspect-ratio: 1 / 1;
+  margin-bottom: 0;
+  border-radius: 12px;
+  font-size: 1.35rem;
+}
+
+.product-list .product-card-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.product-photo-thumb.inventory-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+}
+
+.product-photo-thumb.stock-grid-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 8px;
+  border-radius: 12px;
+}
+
+.product-photo-thumb.stock-grid-thumb.is-empty {
+  aspect-ratio: 16 / 9;
+  font-size: 1.35rem;
+}
+
+.product-photo-thumb.stock-list-thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 520px) {
+  .product-photo-uploader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .product-photo-preview {
+    width: 76px;
+    height: 76px;
+    flex-basis: 76px;
+  }
+}
+
+
 </style>
 </head>
 <body>
@@ -3720,6 +3880,23 @@ body:not(.admin-mode) #adminReportModal .stat-item.breakdown {
 
     <!-- Product Details Form -->
     <div id="productFormFields">
+      <div class="filter-group product-photo-group">
+        <label>Product Photo <span style="font-weight:400; color:#64748b; font-size:0.8rem;">(Optional)</span></label>
+        <div class="product-photo-uploader">
+          <div class="product-photo-preview" id="productPhotoPreview">
+            <span class="product-photo-placeholder" id="productPhotoPlaceholder">📷</span>
+            <img id="productPhotoPreviewImg" alt="Product preview" style="display:none;">
+          </div>
+          <div class="product-photo-actions">
+            <input type="file" id="productPhotoInput" accept="image/*" style="display:none;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="uploadProductPhotoBtn" class="modal-btn modal-btn-secondary" style="padding:8px 14px; font-size:0.88rem;">📷 Upload Photo</button>
+              <button type="button" id="removeProductPhotoBtn" class="modal-btn" style="display:none; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:8px 14px; font-size:0.88rem;">Remove</button>
+            </div>
+            <div id="productPhotoHint" class="product-photo-hint">JPG, PNG or WebP — auto-resized for fast loading.</div>
+          </div>
+        </div>
+      </div>
       <div class="filter-group">
         <label>Product Name</label>
         <input type="text" id="newProductName" class="modal-input" placeholder="e.g., Luxury Perfume">
@@ -5673,6 +5850,186 @@ document.getElementById('pinInput').focus();
 // ==================== PRODUCTS ====================
 
 const PRODUCT_BASE_COLUMNS = 'id,name,price,category,assigned_store';
+const PRODUCT_IMAGE_COLUMNS = 'id,name,price,category,assigned_store,image_url';
+const PRODUCT_PHOTO_BUCKETS = ['payment-docs', 'product-images'];
+let productImageColumnSupported = null; // null = unknown, true = exists, false = missing
+let pendingProductPhotoFile = null;
+let pendingProductPhotoPreviewUrl = null;
+let pendingProductPhotoRemove = false;
+
+function isMissingImageUrlColumnError(err) {
+  if (!err) return false;
+  const msg = String(err.message || err.details || err.hint || '').toLowerCase();
+  return msg.includes('image_url') && (msg.includes('does not exist') || msg.includes('could not find') || msg.includes('schema cache'));
+}
+
+function isSafeImageUrl(url) {
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  return /^https?:\/\//i.test(trimmed) || /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(trimmed);
+}
+
+function getProductPhotoMarkup(product, variant = 'card') {
+  const safeUrl = isSafeImageUrl(product?.image_url) ? product.image_url.trim() : '';
+  const sizeClass = variant === 'inventory'
+    ? 'product-photo-thumb inventory-thumb'
+    : variant === 'stock-list'
+      ? 'product-photo-thumb stock-list-thumb'
+      : variant === 'stock-grid'
+        ? 'product-photo-thumb stock-grid-thumb'
+        : 'product-photo-thumb sales-thumb';
+  if (!safeUrl) {
+    return `<div class="${sizeClass} is-empty" aria-hidden="true"><span>📦</span></div>`;
+  }
+  return `<div class="${sizeClass}"><img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(product?.name || 'Product')}" loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('is-empty'); this.parentElement.innerHTML='<span>📦</span>';"></div>`;
+}
+
+async function fetchProductsRowsWithOptionalImage() {
+  if (productImageColumnSupported !== false) {
+    const res = await supabase
+      .from('products')
+      .select(PRODUCT_IMAGE_COLUMNS)
+      .order('name');
+    if (!res.error) {
+      productImageColumnSupported = true;
+      return res;
+    }
+    if (isMissingImageUrlColumnError(res.error)) {
+      console.warn('ℹ️ products.image_url column not found yet; loading without product photos.');
+      productImageColumnSupported = false;
+    } else {
+      return res;
+    }
+  }
+  return supabase
+    .from('products')
+    .select(PRODUCT_BASE_COLUMNS)
+    .order('name');
+}
+
+function revokePendingProductPhotoObjectUrl() {
+  if (pendingProductPhotoPreviewUrl) {
+    try { URL.revokeObjectURL(pendingProductPhotoPreviewUrl); } catch (_) {}
+    pendingProductPhotoPreviewUrl = null;
+  }
+}
+
+function setProductPhotoPreview(url, hintText = null) {
+  const img = document.getElementById('productPhotoPreviewImg');
+  const placeholder = document.getElementById('productPhotoPlaceholder');
+  const removeBtn = document.getElementById('removeProductPhotoBtn');
+  const hintEl = document.getElementById('productPhotoHint');
+  const safeUrl = isSafeImageUrl(url) ? url : '';
+
+  if (img && placeholder) {
+    if (safeUrl) {
+      img.src = safeUrl;
+      img.style.display = 'block';
+      placeholder.style.display = 'none';
+    } else {
+      img.removeAttribute('src');
+      img.style.display = 'none';
+      placeholder.style.display = 'flex';
+    }
+  }
+  if (removeBtn) {
+    removeBtn.style.display = safeUrl ? 'inline-flex' : 'none';
+  }
+  if (hintEl && hintText !== null) {
+    hintEl.textContent = hintText;
+  }
+}
+
+function resetProductPhotoFormState(existingUrl = '') {
+  revokePendingProductPhotoObjectUrl();
+  pendingProductPhotoFile = null;
+  pendingProductPhotoRemove = false;
+  const fileInput = document.getElementById('productPhotoInput');
+  if (fileInput) fileInput.value = '';
+  const hasExisting = isSafeImageUrl(existingUrl);
+  const defaultHint = productImageColumnSupported === false
+    ? 'To save photos, run: ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;'
+    : (hasExisting ? 'Photo saved. Upload a new photo to replace it.' : 'JPG, PNG or WebP — auto-resized for fast loading.');
+  setProductPhotoPreview(hasExisting ? existingUrl : '', defaultHint);
+}
+
+function compressProductPhotoFile(file, maxDimension = 720, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read the selected image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file. Please select a JPG, PNG, or WebP image.'));
+      img.onload = () => {
+        let width = img.naturalWidth || img.width;
+        let height = img.naturalHeight || img.height;
+        if (!width || !height) {
+          reject(new Error('Could not read image dimensions.'));
+          return;
+        }
+        const scale = Math.min(1, maxDimension / Math.max(width, height));
+        width = Math.max(1, Math.round(width * scale));
+        height = Math.max(1, Math.round(height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas is unavailable in this browser.'));
+          return;
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        canvas.toBlob(
+          blob => {
+            if (!blob) {
+              reject(new Error('Could not compress image.'));
+              return;
+            }
+            resolve({ blob, dataUrl });
+          },
+          'image/jpeg',
+          quality
+        );
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadProductPhoto(file, productId) {
+  const { blob, dataUrl } = await compressProductPhotoFile(file, 720, 0.78);
+  const safeId = String(productId || 'prod').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const filePath = `product-photos/${safeId}_${Date.now()}.jpg`;
+
+  for (const bucket of PRODUCT_PHOTO_BUCKETS) {
+    try {
+      const { error: uploadErr } = await supabase.storage
+        .from(bucket)
+        .upload(filePath, blob, {
+          contentType: 'image/jpeg',
+          cacheControl: '31536000',
+          upsert: true
+        });
+      if (!uploadErr) {
+        const { data: pubData } = supabase.storage.from(bucket).getPublicUrl(filePath);
+        if (pubData?.publicUrl) {
+          return { url: pubData.publicUrl, source: `storage:${bucket}` };
+        }
+      }
+    } catch (storageErr) {
+      console.warn(`Storage upload skipped for bucket "${bucket}":`, storageErr?.message || storageErr);
+    }
+  }
+
+  // Fallback: compact resized JPEG data URL saved directly to products.image_url
+  const compact = await compressProductPhotoFile(file, 480, 0.72);
+  return { url: compact.dataUrl || dataUrl, source: 'inline' };
+}
 
 function ensureProductInventoryMap(product) {
   if (!product) return {};
@@ -5947,10 +6304,7 @@ async function fetchProductsFromSheet(force = false) {
     console.log(`📦 Loading inventory from store_inventory for store: ${store || 'all'}`);
 
     const [productsRes, invRows] = await Promise.all([
-      supabase
-        .from('products')
-        .select(PRODUCT_BASE_COLUMNS)
-        .order('name'),
+      fetchProductsRowsWithOptionalImage(),
       fetchAllStoreInventoryRows(isNonAdmin ? store : null)
     ]);
 
@@ -5995,6 +6349,7 @@ async function fetchProductsFromSheet(force = false) {
         price: parseFloat(p.price),
         stock: (inventory[store] && inventory[store].stock) || 0,
         category: p.category || "General",
+        image_url: isSafeImageUrl(p.image_url) ? p.image_url.trim() : null,
         sku: codes.sku,
         barcode: codes.barcode,
         assigned_store: isNonAdmin
@@ -6083,6 +6438,7 @@ function renderStockTakeProductGrid() {
       html += `
         <div class="product-card stock-take-card ${lowStockClass}" data-id="${prod.id}" 
              style="background: ${cardBg}; border: 2px solid ${borderColor}; border-radius: 16px; padding: 12px; text-align: center;">
+          ${getProductPhotoMarkup(prod, 'stock-grid')}
           <div class="product-name" style="font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; word-wrap: break-word;">${escapeHtml(prod.name)}</div>
           <div class="product-price" style="font-size: 0.9rem; color: #2c7a4b; margin-bottom: 4px;">RM ${prod.price.toFixed(2)}</div>
           <div style="font-size: 0.75rem; margin-bottom: 8px;">
@@ -6124,6 +6480,7 @@ function renderStockTakeProductGrid() {
       html += `
         <div class="product-card stock-take-card ${lowStockClass}" data-id="${prod.id}" 
              style="border: 2px solid ${borderColor}; background: ${cardBg}; padding: 16px 20px;">
+          ${getProductPhotoMarkup(prod, 'stock-list')}
           <div class="product-name" style="font-size: 1rem; font-weight: 600; margin-bottom: 4px;">${escapeHtml(prod.name)}</div>
           <div class="product-price" style="font-size: 0.9rem; color: #2c7a4b; margin-bottom: 4px;">RM ${prod.price.toFixed(2)}</div>
           <div class="product-stock" style="font-size: 0.85rem; margin-bottom: 8px;">
@@ -6391,7 +6748,8 @@ function renderProductGrid() {
           </div>`;
 
       html += `<div class="product-card ${lowStockClass}" data-id="${prod.id}" style="padding: 16px; ${!anyStoreAvailable ? 'opacity: 0.6; border-color: #ef4444;' : ''}">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+          ${getProductPhotoMarkup(prod, 'inventory')}
           <div style="flex: 1; min-width: 150px;">
             <div class="product-name" style="font-weight: 600; font-size: 1rem;">${escapeHtml(prod.name)} ${!anyStoreAvailable ? '🚫' : ''}</div>
             <div style="font-size: 0.72rem; color: #475569; font-family: monospace; margin-top: 2px;">🏷️ SKU: <strong>${escapeHtml(prod.sku)}</strong> · Barcode: <strong>${escapeHtml(prod.barcode)}</strong></div>
@@ -6469,11 +6827,14 @@ function renderProductGrid() {
 
     const stockStatus = prod.stock <= 0 ? '🔴 Out of Stock' : `📦 Stock: ${prod.stock}`;
 
-    html += `<div class="product-card ${additionalClass}" data-id="${prod.id}">
-      <div class="product-name">${escapeHtml(prod.name)}${assignedBadge}</div>
-      <div class="product-price">RM ${prod.price.toFixed(2)}</div>
-      <div class="product-stock">${stockStatus}</div>
-      <div style="font-size:0.7rem; color:#64748b; font-family:monospace; margin-top:4px;">🏷️ ${escapeHtml(prod.sku)} · ${escapeHtml(prod.barcode)}</div>
+    html += `<div class="product-card sales-product-card ${additionalClass}" data-id="${prod.id}">
+      ${getProductPhotoMarkup(prod, 'card')}
+      <div class="product-card-body">
+        <div class="product-name">${escapeHtml(prod.name)}${assignedBadge}</div>
+        <div class="product-price">RM ${prod.price.toFixed(2)}</div>
+        <div class="product-stock">${stockStatus}</div>
+        <div style="font-size:0.7rem; color:#64748b; font-family:monospace; margin-top:4px;">🏷️ ${escapeHtml(prod.sku)} · ${escapeHtml(prod.barcode)}</div>
+      </div>
     </div>`;
   });
 
@@ -18196,6 +18557,7 @@ function showAddProductModal() {
   const initialStockInput = document.getElementById('newProductInitialStock');
   if (initialStockInput) initialStockInput.value = '0';
   document.getElementById('addProductError').style.display = 'none';
+  resetProductPhotoFormState('');
 
   // Set mode to Add
   productEditMode = false;
@@ -18367,6 +18729,7 @@ function showEditProductModal(preselectProductId = null) {
   const initialStockInput = document.getElementById('newProductInitialStock');
   if (initialStockInput) initialStockInput.value = '0';
   document.getElementById('addProductError').style.display = 'none';
+  resetProductPhotoFormState('');
 
   // Set mode to Edit
   productEditMode = true;
@@ -18559,6 +18922,7 @@ document.getElementById('editProductSelect')?.addEventListener('change', functio
     if (initialStockInput) initialStockInput.value = '0';
     if (deleteBtn) deleteBtn.style.display = 'none';
     if (!isNonAdmin) renderAddProductStoreCheckboxes([targetStore]);
+    resetProductPhotoFormState('');
     updateProductModalBarcodePreview(null, targetStore);
     return;
   }
@@ -18567,6 +18931,7 @@ document.getElementById('editProductSelect')?.addEventListener('change', functio
   if (!product) {
     console.warn('⚠️ Product not found:', productId);
     if (deleteBtn) deleteBtn.style.display = 'none';
+    resetProductPhotoFormState('');
     updateProductModalBarcodePreview(null, targetStore);
     return;
   }
@@ -18580,6 +18945,7 @@ document.getElementById('editProductSelect')?.addEventListener('change', functio
     initialStockInput.value = storeStock;
   }
 
+  resetProductPhotoFormState(product.image_url || '');
   updateProductModalBarcodePreview(product, targetStore);
 
   if (deleteBtn) {
@@ -18633,6 +18999,7 @@ document.getElementById('editProductModeBtn')?.addEventListener('click', functio
 });
 
 function closeAddProductModal() {
+  resetProductPhotoFormState('');
   document.getElementById('addProductModal').style.display = 'none';
 }
 
@@ -18696,6 +19063,20 @@ async function addNewProduct() {
   showLoading('Adding product...');
   try {
     const newProductId = 'PROD-' + Date.now();
+    let uploadedPhotoUrl = null;
+    let photoSavedWarning = '';
+
+    if (pendingProductPhotoFile) {
+      if (productImageColumnSupported === false) {
+        photoSavedWarning = '\n\nNote: Product photo was not saved yet because the database needs an image_url column. Run: ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;';
+      } else {
+        showLoading('Uploading product photo...');
+        const uploaded = await uploadProductPhoto(pendingProductPhotoFile, newProductId);
+        uploadedPhotoUrl = uploaded.url;
+        showLoading('Adding product...');
+      }
+    }
+
     const record = {
       id: newProductId,
       name: name,
@@ -18703,10 +19084,20 @@ async function addNewProduct() {
       category: 'General',
       assigned_store: primaryStore
     };
+    if (uploadedPhotoUrl) {
+      record.image_url = uploadedPhotoUrl;
+    }
 
-    const { error } = await supabase
+    let { error } = await supabase
       .from('products')
       .insert([record]);
+
+    if (error && uploadedPhotoUrl && isMissingImageUrlColumnError(error)) {
+      productImageColumnSupported = false;
+      delete record.image_url;
+      photoSavedWarning = '\n\nNote: Product photo was not saved yet because the database needs an image_url column. Run: ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;';
+      ({ error } = await supabase.from('products').insert([record]));
+    }
 
     if (error) throw error;
 
@@ -18734,7 +19125,7 @@ async function addNewProduct() {
     const storeDisplayName = getStoreDisplayLabel(primaryStore);
     await showAlertModal(
       'Success',
-      `Product "${name}" added to ${storeDisplayName} (Stock: ${initialStock}).\nSKU: ${generatedCodes.sku} · Barcode: ${generatedCodes.barcode}`
+      `Product "${name}" added to ${storeDisplayName} (Stock: ${initialStock}).\nSKU: ${generatedCodes.sku} · Barcode: ${generatedCodes.barcode}${photoSavedWarning}`
     );
 
     await fetchProductsFromSheet(true);
@@ -18813,6 +19204,9 @@ async function updateProduct() {
   const nameChanged = originalProduct.name !== name;
   const priceChanged = Math.abs(originalProduct.price - price) > 0.001;
   const stockChanged = newStock !== oldStock;
+  const photoUploadRequested = !!pendingProductPhotoFile;
+  const photoRemoveRequested = pendingProductPhotoRemove && !!originalProduct.image_url;
+  const photoChanged = photoUploadRequested || photoRemoveRequested;
   let availabilityChanged = false;
 
   const updateData = {
@@ -18851,7 +19245,7 @@ async function updateProduct() {
     }
   }
 
-  if (!nameChanged && !priceChanged && !stockChanged && !availabilityChanged) {
+  if (!nameChanged && !priceChanged && !stockChanged && !availabilityChanged && !photoChanged) {
     errorDiv.innerText = 'No changes detected.';
     errorDiv.style.display = 'block';
     return;
@@ -18860,11 +19254,46 @@ async function updateProduct() {
   showLoading('Updating product...');
 
   try {
-    if (nameChanged || priceChanged || updateData.assigned_store !== undefined) {
-      const { error } = await supabase
+    let photoSaved = false;
+    let photoRemoved = false;
+    let photoWarning = '';
+
+    if (photoUploadRequested) {
+      if (productImageColumnSupported === false) {
+        photoWarning = '\n\nNote: Photo was not saved yet because the database needs an image_url column. Run: ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;';
+      } else {
+        showLoading('Uploading product photo...');
+        const uploaded = await uploadProductPhoto(pendingProductPhotoFile, productId);
+        updateData.image_url = uploaded.url;
+        photoSaved = true;
+        showLoading('Updating product...');
+      }
+    } else if (photoRemoveRequested) {
+      if (productImageColumnSupported !== false) {
+        updateData.image_url = null;
+        photoRemoved = true;
+      }
+    }
+
+    const shouldUpdateProductsRow = nameChanged || priceChanged || updateData.assigned_store !== undefined || Object.prototype.hasOwnProperty.call(updateData, 'image_url');
+    if (shouldUpdateProductsRow) {
+      let { error } = await supabase
         .from('products')
         .update(updateData)
         .eq('id', productId);
+
+      if (error && Object.prototype.hasOwnProperty.call(updateData, 'image_url') && isMissingImageUrlColumnError(error)) {
+        productImageColumnSupported = false;
+        delete updateData.image_url;
+        photoSaved = false;
+        photoRemoved = false;
+        photoWarning = '\n\nNote: Photo was not saved yet because the database needs an image_url column. Run: ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;';
+        if (nameChanged || priceChanged || updateData.assigned_store !== undefined) {
+          ({ error } = await supabase.from('products').update(updateData).eq('id', productId));
+        } else {
+          error = null;
+        }
+      }
 
       if (error) throw error;
     }
@@ -18885,9 +19314,11 @@ async function updateProduct() {
     if (priceChanged) changes.push(`💰 Price: RM ${originalProduct.price.toFixed(2)} → RM ${price.toFixed(2)}`);
     if (stockChanged) changes.push(`📦 Stock (${getStoreDisplayLabel(targetStore)}): ${oldStock} → ${newStock}`);
     if (availabilityChanged) changes.push(`🏪 Store availability updated`);
+    if (photoSaved) changes.push(`📷 Product photo updated`);
+    if (photoRemoved) changes.push(`🗑️ Product photo removed`);
 
     await showAlertModal('✅ Product Updated',
-      `Product "${name}" updated successfully!\n\n${changes.map(c => `• ${c}`).join('\n')}`
+      `Product "${name}" updated successfully!\n\n${changes.map(c => `• ${c}`).join('\n')}${photoWarning}`
     );
 
     await fetchProductsFromSheet(true);
@@ -19421,10 +19852,7 @@ async function preloadProductsForStore(store) {
     
     // ✅ Load products and this store's normalized store_inventory rows
     const [productsRes, invRows] = await Promise.all([
-      supabase
-        .from('products')
-        .select(PRODUCT_BASE_COLUMNS)
-        .order('name'),
+      fetchProductsRowsWithOptionalImage(),
       fetchAllStoreInventoryRows(store)
     ]);
 
@@ -19441,6 +19869,7 @@ async function preloadProductsForStore(store) {
           price: parseFloat(p.price),
           stock: storeInv ? (parseInt(storeInv.stock, 10) || 0) : 0,
           category: p.category || "General",
+          image_url: isSafeImageUrl(p.image_url) ? p.image_url.trim() : null,
           assigned_store: p.assigned_store || null,
           inventory: storeInv
             ? { [store]: { stock: parseInt(storeInv.stock, 10) || 0, is_available: storeInv.is_available !== false } }
@@ -20081,6 +20510,45 @@ document.addEventListener('DOMContentLoaded', function() {
   document.getElementById('cancelAddProductBtn').addEventListener('click', closeAddProductModal);
   document.getElementById('closeAddProductModal').addEventListener('click', closeAddProductModal);
   document.getElementById('newProductCategorySelect').addEventListener('change', toggleNewCategoryInput);
+
+  // Product photo upload & remove controls
+  document.getElementById('uploadProductPhotoBtn')?.addEventListener('click', () => {
+    document.getElementById('productPhotoInput')?.click();
+  });
+  document.getElementById('productPhotoPreview')?.addEventListener('click', () => {
+    document.getElementById('productPhotoInput')?.click();
+  });
+  document.getElementById('productPhotoInput')?.addEventListener('change', function() {
+    const file = this.files && this.files[0];
+    if (!file) return;
+    if (!file.type || !file.type.startsWith('image/')) {
+      showAlertModal('Invalid File', 'Please select a valid image file (JPG, PNG, or WebP).');
+      this.value = '';
+      return;
+    }
+    if (file.size > 12 * 1024 * 1024) {
+      showAlertModal('File Too Large', 'Please choose an image smaller than 12 MB.');
+      this.value = '';
+      return;
+    }
+    revokePendingProductPhotoObjectUrl();
+    pendingProductPhotoFile = file;
+    pendingProductPhotoRemove = false;
+    pendingProductPhotoPreviewUrl = URL.createObjectURL(file);
+    const sizeKb = Math.max(1, Math.round(file.size / 1024));
+    const hint = productImageColumnSupported === false
+      ? `Selected: ${file.name}. Note: Run ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT; to save.`
+      : `Ready to upload: ${file.name} (${sizeKb} KB, auto-resized on save).`;
+    setProductPhotoPreview(pendingProductPhotoPreviewUrl, hint);
+  });
+  document.getElementById('removeProductPhotoBtn')?.addEventListener('click', () => {
+    revokePendingProductPhotoObjectUrl();
+    pendingProductPhotoFile = null;
+    pendingProductPhotoRemove = true;
+    const fileInput = document.getElementById('productPhotoInput');
+    if (fileInput) fileInput.value = '';
+    setProductPhotoPreview('', 'Photo will be removed when you save.');
+  });
 
   // Barcode labels modal events
   document.getElementById('printBarcodesBtn')?.addEventListener('click', () => {
