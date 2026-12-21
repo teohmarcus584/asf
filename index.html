@@ -711,7 +711,7 @@
       background: #2c7a4b;
       color: white;
     }
-    /* ==================== FULL-SCREEN LOCATION CHECK SCREEN ==================== */
+    /* ==================== FULL-SCREEN LOCATION CHECK SCREEN (BEIGE THEME) ==================== */
     #storeSelectModal.modal-overlay {
       position: fixed;
       inset: 0;
@@ -719,7 +719,7 @@
       height: 100vh;
       height: 100dvh;
       padding: 0;
-      background: radial-gradient(circle at 50% 0%, #1e3a5f 0%, #0f172a 52%, #090e1a 100%);
+      background: radial-gradient(circle at 50% 0%, #fbf7f0 0%, #f1e7d6 55%, #e5d5bf 100%);
       align-items: stretch;
       justify-content: center;
       z-index: 3000;
@@ -738,8 +738,9 @@
       border-radius: 0;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
+      gap: clamp(22px, 4vh, 36px);
       text-align: center;
       overflow-y: auto;
     }
@@ -748,22 +749,22 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-top: clamp(10px, 4vh, 36px);
+      margin-top: 0;
     }
     #storeSelectModal .location-banner-frame {
       width: 100%;
-      max-width: 280px;
-      border-radius: 22px;
-      padding: 5px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
-      margin-bottom: clamp(22px, 4vh, 34px);
+      max-width: 260px;
+      border-radius: 24px;
+      padding: 6px;
+      background: rgba(255, 252, 246, 0.85);
+      border: 1px solid rgba(148, 120, 88, 0.24);
+      box-shadow: 0 20px 44px rgba(92, 68, 42, 0.14);
+      margin-bottom: clamp(20px, 3.6vh, 30px);
     }
     #storeSelectModal .location-banner-img {
       width: 100%;
       display: block;
-      border-radius: 17px;
+      border-radius: 18px;
       object-fit: cover;
     }
     #storeSelectModal .location-radar {
@@ -773,13 +774,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     #storeSelectModal .radar-ring {
       position: absolute;
       inset: 0;
       border-radius: 999px;
-      border: 2px solid rgba(52, 211, 153, 0.48);
+      border: 2px solid rgba(140, 106, 67, 0.45);
       animation: locationRadarPulse 2.1s ease-out infinite;
     }
     #storeSelectModal .radar-ring-delay {
@@ -794,10 +795,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #34d399;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.22);
+      color: #6b4e2e;
+      background: rgba(140, 106, 67, 0.14);
+      border: 1px solid rgba(140, 106, 67, 0.28);
+      box-shadow: 0 10px 24px rgba(92, 68, 42, 0.14);
     }
     @keyframes locationRadarPulse {
       0% { transform: scale(0.7); opacity: 0.9; }
@@ -806,14 +807,14 @@
     #storeSelectModal .modal-title.location-title {
       font-size: clamp(1.55rem, 5vw, 1.95rem);
       font-weight: 800;
-      color: #ffffff;
+      color: #3a2c1e;
       letter-spacing: -0.02em;
       margin-bottom: 6px;
       padding-right: 0;
     }
     #storeSelectModal .location-subtitle {
-      font-size: 0.92rem;
-      color: rgba(203, 213, 225, 0.8);
+      font-size: 0.93rem;
+      color: #7a6650;
       font-weight: 500;
       max-width: 310px;
     }
@@ -826,21 +827,22 @@
       gap: 14px;
       padding: 20px;
       border-radius: 24px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      margin-bottom: clamp(6px, 2vh, 18px);
+      background: rgba(255, 252, 246, 0.78);
+      border: 1px solid rgba(148, 120, 88, 0.22);
+      box-shadow: 0 14px 32px rgba(92, 68, 42, 0.1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      margin-bottom: 0;
     }
     #storeSelectModal .location-status-pill {
       width: 100%;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 700;
-      color: #ecfdf5;
+      color: #3a2c1e;
       padding: 13px 18px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.28);
+      background: #f5ecde;
+      border: 1px solid rgba(148, 120, 88, 0.28);
       text-align: center;
       line-height: 1.3;
     }
@@ -848,7 +850,7 @@
       width: 100%;
       height: 5px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(140, 106, 67, 0.16);
       overflow: hidden;
     }
     #storeSelectModal .location-progress-bar {
@@ -856,7 +858,7 @@
       width: 42%;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #10b981, #34d399, #6ee7b7);
+      background: linear-gradient(90deg, #b08b60, #8c6a43, #6b4e2e);
       animation: locationProgressSlide 1.45s ease-in-out infinite;
     }
     @keyframes locationProgressSlide {
@@ -867,13 +869,13 @@
       width: 100%;
       padding: 14px 24px;
       border-radius: 999px;
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: #ffffff;
+      border: 1px solid rgba(107, 78, 46, 0.35);
+      background: linear-gradient(135deg, #8c6a43 0%, #6b4e2e 100%);
+      color: #fffaf2;
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3);
+      box-shadow: 0 10px 22px rgba(107, 78, 46, 0.25);
       transition: transform 0.12s ease, filter 0.15s ease;
     }
     #storeSelectModal .location-retry-btn:active {
@@ -1589,7 +1591,7 @@
   font-size: 1rem;
   padding: 10px 14px;
 }
-/* ==================== FULL-SCREEN PROFESSIONAL LOGIN PIN PAD ==================== */
+/* ==================== FULL-SCREEN PROFESSIONAL LOGIN PIN PAD (BEIGE THEME) ==================== */
 #loginModal.modal-overlay {
   position: fixed;
   inset: 0;
@@ -1597,7 +1599,7 @@
   height: 100vh;
   height: 100dvh;
   padding: 0;
-  background: radial-gradient(circle at 50% 0%, #1e3a5f 0%, #0f172a 52%, #090e1a 100%);
+  background: radial-gradient(circle at 50% 0%, #fbf7f0 0%, #f1e7d6 55%, #e5d5bf 100%);
   align-items: stretch;
   justify-content: center;
   z-index: 3000;
@@ -1634,9 +1636,9 @@
   width: 40px;
   height: 40px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(148, 120, 88, 0.25);
+  background: rgba(255, 252, 246, 0.8);
+  color: #5c4936;
   font-size: 24px;
   line-height: 1;
   display: flex;
@@ -1648,7 +1650,7 @@
 
 #loginModal .login-close-btn:active {
   transform: scale(0.92);
-  background: rgba(255, 255, 255, 0.18);
+  background: #e9dcc8;
 }
 
 #loginModal .login-brand {
@@ -1664,16 +1666,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.14);
-  border: 1px solid rgba(52, 211, 153, 0.28);
-  box-shadow: 0 12px 30px rgba(16, 185, 129, 0.18);
+  color: #6b4e2e;
+  background: rgba(140, 106, 67, 0.14);
+  border: 1px solid rgba(140, 106, 67, 0.28);
+  box-shadow: 0 10px 24px rgba(92, 68, 42, 0.12);
 }
 
 #loginModal .modal-title.login-title {
   font-size: clamp(1.7rem, 5.2vw, 2.1rem);
   font-weight: 800;
-  color: #ffffff;
+  color: #3a2c1e;
   letter-spacing: -0.02em;
   margin-bottom: 4px;
   padding-right: 0;
@@ -1681,21 +1683,8 @@
 
 #loginModal .login-subtitle {
   font-size: 0.94rem;
-  color: rgba(203, 213, 225, 0.82);
+  color: #7a6650;
   font-weight: 500;
-}
-
-#loginModal .login-fp-status {
-  text-align: center;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: #a7f3d0;
-  padding: 8px 16px;
-  background: rgba(16, 185, 129, 0.14);
-  border: 1px solid rgba(52, 211, 153, 0.24);
-  border-radius: 999px;
-  margin: 0 auto;
-  max-width: 100%;
 }
 
 #loginModal .login-form {
@@ -1731,16 +1720,16 @@
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  border: 2.5px solid rgba(255, 255, 255, 0.6);
-  background: transparent;
+  border: 2.5px solid rgba(107, 78, 46, 0.45);
+  background: rgba(255, 252, 246, 0.65);
   transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 #loginModal .login-pin-dots .pin-dot.filled {
-  background: #34d399;
-  border-color: #34d399;
+  background: #6b4e2e;
+  border-color: #6b4e2e;
   transform: scale(1.16);
-  box-shadow: 0 0 20px rgba(52, 211, 153, 0.7);
+  box-shadow: 0 0 14px rgba(107, 78, 46, 0.38);
 }
 
 #loginModal .login-pin-dots.shake {
@@ -1748,8 +1737,8 @@
 }
 
 #loginModal .login-pin-dots.shake .pin-dot {
-  border-color: #f87171;
-  background: rgba(248, 113, 113, 0.35);
+  border-color: #b44332;
+  background: rgba(180, 67, 50, 0.35);
 }
 
 @keyframes loginPinShake {
@@ -1764,7 +1753,7 @@
   min-height: 24px;
   font-size: 0.94rem;
   font-weight: 600;
-  color: #fca5a5 !important;
+  color: #a63a2a !important;
   text-align: center;
   margin: 2px 0 12px !important;
 }
@@ -1785,11 +1774,10 @@
   height: clamp(86px, 24.5vw, 108px);
   padding: 0;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.11);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #ffffff;
+  border: 1px solid rgba(148, 120, 88, 0.28);
+  background: rgba(255, 252, 246, 0.88);
+  box-shadow: 0 8px 20px rgba(92, 68, 42, 0.1);
+  color: #3a2c1e;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1797,7 +1785,7 @@
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.1s ease, background 0.16s ease, border-color 0.16s ease;
+  transition: transform 0.1s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 #loginModal .keypad-btn span {
@@ -1810,41 +1798,42 @@
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.15em;
-  color: rgba(226, 232, 240, 0.66);
+  color: #8c765f;
   margin-top: 5px;
 }
 
 #loginModal .keypad-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.3);
+  background: #f5ecde;
+  border-color: rgba(140, 106, 67, 0.42);
 }
 
 #loginModal .keypad-btn:active {
   transform: scale(0.92);
-  background: rgba(255, 255, 255, 0.28);
+  background: #e9dcc8;
+  box-shadow: 0 4px 10px rgba(92, 68, 42, 0.14);
 }
 
 #loginModal .keypad-btn.clear {
-  background: rgba(239, 68, 68, 0.2);
-  border-color: rgba(248, 113, 113, 0.38);
-  color: #fecaca;
+  background: rgba(180, 67, 50, 0.12);
+  border-color: rgba(180, 67, 50, 0.28);
+  color: #9a3b2c;
   font-size: 2rem;
 }
 
 #loginModal .keypad-btn.clear:active {
-  background: rgba(239, 68, 68, 0.38);
+  background: rgba(180, 67, 50, 0.22);
 }
 
 #loginModal .keypad-btn.enter {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  border-color: rgba(52, 211, 153, 0.5);
-  color: #ffffff;
+  background: linear-gradient(135deg, #8c6a43 0%, #6b4e2e 100%);
+  border-color: rgba(107, 78, 46, 0.45);
+  color: #fffaf2;
   font-size: 2.25rem;
-  box-shadow: 0 12px 26px rgba(16, 185, 129, 0.38);
+  box-shadow: 0 12px 24px rgba(107, 78, 46, 0.28);
 }
 
 #loginModal .keypad-btn.enter:active {
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  background: linear-gradient(135deg, #755635 0%, #573e24 100%);
 }
 
 @media (max-height: 700px) {
@@ -2928,11 +2917,6 @@ body:not(.admin-mode) #adminReportModal .stat-item.breakdown {
       <div class="login-subtitle">Enter your 4-digit staff passcode</div>
     </div>
 
-    <!-- Fingerprint status -->
-    <div id="fingerprintStatus" class="login-fp-status">
-      👆 Place finger to log in
-    </div>
-
     <div class="login-form">
       <!-- Hidden backing input preserves keyboard, barcode & auto-submit logic -->
       <input type="password" id="pinInput" class="pin-input login-pin-hidden" placeholder="****" maxlength="4" inputmode="numeric" autofocus readonly aria-label="4-digit PIN">
@@ -3486,21 +3470,6 @@ body:not(.admin-mode) #adminReportModal .stat-item.breakdown {
       </div>
     </div>
 
-    <div id="fingerprintManagementSection" style="margin-top: 24px; border-top: 2px solid #e2e8f0; padding-top: 16px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h4 style="margin:0;">🖐️ Fingerprint Mappings</h4>
-        <button id="addFingerprintBtn"
-                class="modal-btn modal-btn-primary"
-                style="padding:8px 16px; font-size:0.85rem; background:#8b5cf6;">
-          ➕ Add Mapping
-        </button>
-      </div>
-      <div id="fingerprintListContainer"
-           style="max-height:300px; overflow-y:auto; background:#f8fafc; border-radius:12px; padding:12px;">
-        <div style="text-align:center; color:#94a3b8;">Loading mappings...</div>
-      </div>
-    </div>
-
     <div class="modal-buttons">
       <button id="closeEmployeeManagementBtn" class="modal-btn modal-btn-secondary">Close</button>
     </div>
@@ -3610,49 +3579,6 @@ body:not(.admin-mode) #adminReportModal .stat-item.breakdown {
     <div class="modal-buttons">
       <button id="cancelEmployeeFormBtn" class="modal-btn modal-btn-secondary">Cancel</button>
       <button id="saveEmployeeBtn" class="modal-btn modal-btn-primary" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">💾 Save Employee</button>
-    </div>
-  </div>
-</div>
-
-<!-- Fingerprint Add Modal -->
-<div id="fingerprintAddModal" class="modal-overlay">
-  <div class="modal-container" style="max-width: 500px;">
-    <span class="close-modal" id="closeFingerprintAddModal">×</span>
-    <div class="modal-title">🖐️ Add Fingerprint</div>
-
-    <div class="filter-group" style="margin-bottom:16px;">
-      <label>Employee <span style="color:#ef4444;">*</span></label>
-      <select id="fpEmployeeSelect" class="modal-input"
-              style="width:100%; padding:12px; border-radius:12px; border:2px solid #e2e8f0;">
-        <option value="">-- Select employee --</option>
-      </select>
-    </div>
-
-    <div class="filter-group" style="margin-bottom:16px;">
-      <label>Label (optional)</label>
-      <input type="text" id="fpLabel" class="modal-input"
-             placeholder="e.g., Right thumb"
-             style="width:100%; padding:12px; border-radius:12px; border:2px solid #e2e8f0;">
-    </div>
-
-    <div id="fpEnrollPanel" style="display:none; padding:20px; border-radius:16px;
-         background:#f0fdf4; border:2px dashed #10b981; text-align:center; margin:16px 0;">
-      <div id="fpEnrollIcon" style="font-size:3rem; margin-bottom:8px;">👆</div>
-      <div id="fpEnrollMessage" style="font-weight:600; font-size:1.1rem; color:#065f46;">
-        Place finger on sensor...
-      </div>
-      <div id="fpEnrollHint" style="font-size:0.85rem; color:#64748b; margin-top:8px;">
-        Waiting for device to respond
-      </div>
-    </div>
-
-    <div id="fpError" style="color:#ef4444; margin-top:12px; display:none;"></div>
-
-    <div class="modal-buttons">
-      <button id="cancelFpAdd" class="modal-btn modal-btn-secondary">Cancel</button>
-      <button id="saveFpAdd" class="modal-btn modal-btn-primary" style="background:#8b5cf6;">
-        🖐️ Start Enrollment
-      </button>
     </div>
   </div>
 </div>
@@ -3972,7 +3898,7 @@ console.log('✅ Supabase client created');
 })();
 // ==================== FINGERPRINT LOGIN CONFIG ====================
 // ==================== FINGERPRINT LOGIN CONFIG ====================
-const ESP32_FINGERPRINT_URL = "http://192.168.0.107";
+
 
 // ==================== ESP32 WIFI PRINTER CONFIG ====================
 // Get this IP from the ESP32 printer bridge's serial monitor
@@ -3982,12 +3908,6 @@ function isBlockedMixedContentEsp32Url(url) {
 }
 // ==================== PRINTER STATE ====================
 let isPrinterConnected = false;
-let fingerprintPollingInterval = null;
-
-// Cache for fingerprint mappings so we don't hit Supabase every poll
-let fingerprintMappingsCache = null;
-let fingerprintMappingsCacheTime = 0;
-const FINGERPRINT_CACHE_TTL = 60 * 1000; // 1 minute
 // ==================== GLOBAL VARIABLES ====================
 let products = [];
 let hasLoadedProductsOnce = false;
@@ -4560,44 +4480,6 @@ function getStoreForCategory(category) {
   }
   return currentStore;
 }
-// ==================== FINGERPRINT MAPPINGS (Supabase) ====================
-
-async function loadFingerprintMappings(force = false) {
-  const now = Date.now();
-  if (!force && fingerprintMappingsCache &&
-      (now - fingerprintMappingsCacheTime) < FINGERPRINT_CACHE_TTL) {
-    return fingerprintMappingsCache;
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('fingerprint_mappings')
-      .select('finger_id, employee_id, label');
-
-    if (error) throw error;
-
-    // Build fast lookup: finger_id → { employee_id, label }
-    const map = {};
-    (data || []).forEach(row => {
-      map[row.finger_id] = {
-        employee_id: row.employee_id,
-        label: row.label
-      };
-    });
-
-    fingerprintMappingsCache = map;
-    fingerprintMappingsCacheTime = now;
-    return map;
-  } catch (err) {
-    console.error('Failed to load fingerprint mappings:', err);
-    return fingerprintMappingsCache || {};
-  }
-}
-
-function invalidateFingerprintCache() {
-  fingerprintMappingsCache = null;
-  fingerprintMappingsCacheTime = 0;
-}
 function findEmployeeByPin(pin) {
   if (!cachedEmployees || cachedEmployees.length === 0) return null;
   return cachedEmployees.find(emp => String(emp.pin) === String(pin));
@@ -4770,7 +4652,6 @@ async function tryResumePosSession(storesList = []) {
     if (storeModal) storeModal.style.display = 'none';
     if (loginModal) loginModal.style.display = 'none';
     document.getElementById('mainContent').style.display = 'block';
-    stopFingerprintListener();
 
     await fetchProductsFromSheet(true);
     renderProductGrid();
@@ -4935,9 +4816,6 @@ async function verifyEmployeeByPin(pin) {
     document.getElementById('employeeNameHeader').innerText = `👤 ${currentEmployee.name}`;
     document.getElementById('loginModal').style.display = 'none';
     document.getElementById('mainContent').style.display = 'block';
-
-    // ✅ STOP fingerprint polling once logged in
-    stopFingerprintListener();
     
     // ============================================================
     // ✅ FORCE FRESH PRODUCT LOAD FOR THE EMPLOYEE'S STORE
@@ -4968,129 +4846,6 @@ async function verifyEmployeeByPin(pin) {
     console.error(err);
     document.getElementById('loginError').innerText = 'Connection error';
     return false;
-  }
-}
-// ==================== FINGERPRINT LOGIN ====================
-
-async function startFingerprintListener() {
-  stopFingerprintListener();
-  
-  console.log('🟢 startFingerprintListener: starting');
-  
-  // Reset any stuck flag
-  loginInProgress = false;
-
-  const hint = document.getElementById('fingerprintStatus');
-
-  // Avoid mixed-content / unreachable LAN fetch errors when running over HTTPS
-  if (window.location.protocol === 'https:' && ESP32_FINGERPRINT_URL.startsWith('http://')) {
-    if (hint) hint.innerText = '👆 Enter PIN to log in';
-    return;
-  }
-
-  if (hint) hint.innerText = '👆 Place finger to log in';
-
-  await loadFingerprintMappings();
-  console.log('🟢 Mappings loaded:', Object.keys(fingerprintMappingsCache || {}).length, 'entries');
-
-  let consecutiveFailures = 0;
-
-  fingerprintPollingInterval = setInterval(async () => {
-    const loginModal = document.getElementById('loginModal');
-    if (!loginModal || loginModal.style.display !== 'flex') {
-      console.log('🟢 Modal closed — stopping poller');
-      stopFingerprintListener();
-      return;
-    }
-    if (loginInProgress) {
-      console.log('🟢 loginInProgress=true — skipping this cycle');
-      return;
-    }
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2000);
-
-    try {
-      const res = await fetch(`${ESP32_FINGERPRINT_URL}/scan`, {
-        method: 'GET',
-        cache: 'no-store',
-        signal: controller.signal
-      });
-      clearTimeout(timeoutId);
-
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-
-      consecutiveFailures = 0;
-      const data = await res.json();
-
-      if (!data.match || data.id < 0) {
-        if (hint) hint.innerText = '👆 Place finger to log in';
-        return;
-      }
-
-      console.log('🟢 MATCH DETECTED, id =', data.id);
-
-      const mappings = await loadFingerprintMappings();
-      const mapping = mappings[data.id];
-      console.log('🟢 Mapping for id', data.id, '=', mapping);
-
-      if (!mapping) {
-        console.warn('🟢 No mapping found — showing hint');
-        if (hint) hint.innerText = `⚠️ Finger #${data.id} not assigned`;
-        return;
-      }
-
-      const { data: employee, error } = await supabase
-        .from('employees')
-        .select('*')
-        .eq('id', mapping.employee_id)
-        .single();
-
-      console.log('🟢 Employee lookup:', employee?.name, 'Error:', error);
-
-      if (error || !employee) {
-        if (hint) hint.innerText = '⚠️ Employee not found';
-        return;
-      }
-
-      console.log('🟢 Setting loginInProgress = true');
-      loginInProgress = true;
-
-      if (hint) hint.innerText = `✅ Welcome, ${employee.name}!`;
-      const pinInput = document.getElementById('pinInput');
-      if (pinInput) pinInput.value = employee.pin || '';
-
-      console.log('🟢 Calling verifyEmployeeByPin with PIN', employee.pin);
-      const result = await verifyEmployeeByPin(employee.pin);
-      console.log('🟢 verifyEmployeeByPin returned:', result);
-
-      loginInProgress = false;
-      stopFingerprintListener();
-
-    } catch (err) {
-      clearTimeout(timeoutId);
-      consecutiveFailures++;
-      loginInProgress = false;
-      if (hint) hint.innerText = '⚠️ Fingerprint device offline — enter PIN';
-      if (consecutiveFailures === 1) {
-        console.info('ℹ️ Fingerprint scanner unreachable:', err?.message || err);
-      }
-      if (consecutiveFailures >= 2) {
-        stopFingerprintListener();
-      }
-    }
-  }, 1500);
-
-  console.log('🟢 Poller started, interval id =', fingerprintPollingInterval);
-}
-
-function stopFingerprintListener() {
-  if (fingerprintPollingInterval) {
-    console.log('🔴 Stopping poller, interval id =', fingerprintPollingInterval);
-    clearInterval(fingerprintPollingInterval);
-    fingerprintPollingInterval = null;
   }
 }
 async function switchToEmployee(newEmployee) {
@@ -5835,7 +5590,6 @@ window._selectedCustomer = null;
 
    document.getElementById('loginModal').style.display = 'flex';
 document.getElementById('pinInput').focus();
-startFingerprintListener();  // ✅ START POLLING
 
     loadAndCacheEmployees().catch(console.warn);
 
@@ -12268,7 +12022,6 @@ function openEmployeeManagementModal() {
   const titleEl = document.getElementById('employeeManagementTitle');
   const addBtnEl = document.getElementById('openAddEmployeeBtn');
   const headingEl = document.getElementById('employeeListHeading');
-  const fpSection = document.getElementById('fingerprintManagementSection');
   const storeName = currentEmployee.store ? getStoreName(currentEmployee.store) : '';
 
   if (titleEl) {
@@ -12286,165 +12039,9 @@ function openEmployeeManagementModal() {
       ? '📋 Current Employees & Admins'
       : `📋 Staff Locked to ${storeName}`;
   }
-  if (fpSection) {
-    fpSection.style.display = isAdminUser ? 'block' : 'none';
-  }
 
   document.getElementById('employeeManagementModal').style.display = 'flex';
   renderEmployeeList();
-  if (isAdminUser) {
-    renderFingerprintList();  // ✅ Load mappings for Super Admin only
-  }
-}
-
-// ==================== FINGERPRINT MANAGEMENT UI ====================
-
-async function renderFingerprintList() {
-  const container = document.getElementById('fingerprintListContainer');
-  if (!container) return;
-
-  container.innerHTML = '<div style="text-align:center; color:#94a3b8;">Loading...</div>';
-
-  try {
-    const { data, error } = await supabase
-      .from('fingerprint_mappings')
-      .select('id, finger_id, employee_id, label, created_at')
-      .order('finger_id');
-
-    if (error) throw error;
-
-    // Also get the list of fingers actually on the sensor
-    let sensorFingerIds = [];
-    try {
-      const sr = await fetch(`${ESP32_FINGERPRINT_URL}/list-prints`);
-      const sd = await sr.json();
-      sensorFingerIds = sd.fingerprints || [];
-    } catch (e) {
-      console.warn('Could not reach sensor for list:', e);
-    }
-
-    if (!data || data.length === 0) {
-      container.innerHTML = '<div style="text-align:center; color:#94a3b8;">No fingerprints mapped yet. Click "Add Mapping" to start.</div>';
-      return;
-    }
-
-    const empIds = [...new Set(data.map(r => r.employee_id))];
-    const { data: emps } = await supabase
-      .from('employees')
-      .select('id, name')
-      .in('id', empIds);
-
-    const empMap = {};
-    (emps || []).forEach(e => { empMap[e.id] = e.name; });
-
-    let html = '';
-    data.forEach(row => {
-      const empName = empMap[row.employee_id] || `(deleted #${row.employee_id})`;
-      const onSensor = sensorFingerIds.includes(row.finger_id);
-      const sensorBadge = onSensor
-        ? ''
-        : ' <span style="background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:12px; font-size:0.7rem;">⚠️ Not on sensor</span>';
-
-      html += `
-        <div style="display:flex; justify-content:space-between; align-items:center;
-                    padding:10px 14px; background:white; border-radius:10px;
-                    margin-bottom:8px; border:1px solid #e2e8f0;">
-          <div>
-            <div style="font-weight:600;">
-              🖐️ Finger #${row.finger_id}
-              ${row.label ? `<span style="color:#64748b; font-weight:400;">— ${escapeHtml(row.label)}</span>` : ''}
-              ${sensorBadge}
-            </div>
-            <div style="font-size:0.85rem; color:#64748b;">👤 ${escapeHtml(empName)}</div>
-          </div>
-          <button class="delete-fingerprint-btn"
-                  data-id="${row.id}"
-                  data-finger-id="${row.finger_id}"
-                  style="background:#fee2e2; color:#dc2626; border:none;
-                         border-radius:20px; padding:6px 14px; font-size:0.8rem; cursor:pointer;">
-            🗑️ Delete
-          </button>
-        </div>
-      `;
-    });
-
-    container.innerHTML = html;
-
-    // ✅ Attach the NEW delete handler (deletes from BOTH sensor and Supabase)
-    container.querySelectorAll('.delete-fingerprint-btn').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const dbId = btn.dataset.id;
-        const fingerId = parseInt(btn.dataset.fingerId);
-
-        const confirmed = await showConfirmModal(
-          'Delete Fingerprint',
-          `<div style="text-align:left;">
-            <p>Delete fingerprint <strong>#${fingerId}</strong>?</p>
-            <p style="margin-top:8px; font-size:0.9rem; color:#64748b;">
-              This will:<br>
-              • Remove the mapping from the database<br>
-              • Delete the template from the sensor
-            </p>
-          </div>`
-        );
-        if (!confirmed) return;
-
-        showLoading('Deleting fingerprint...');
-
-        let sensorOk = false;
-        let sensorMsg = '';
-
-        // 1️⃣ Delete from sensor first
-        try {
-          const r = await fetch(`${ESP32_FINGERPRINT_URL}/finger/delete?id=${fingerId}`);
-          const d = await r.json();
-          if (d.ok) {
-            sensorOk = true;
-          } else {
-            sensorMsg = d.error || 'Unknown sensor error';
-          }
-        } catch (e) {
-          sensorMsg = e.message;
-        }
-
-        // 2️⃣ Delete from Supabase (even if sensor delete failed, we clean the DB)
-        const { error: dbErr } = await supabase
-          .from('fingerprint_mappings')
-          .delete()
-          .eq('id', dbId);
-
-        hideLoading();
-
-        if (dbErr) {
-          await showAlertModal('Error', 'Failed to delete from database: ' + dbErr.message);
-          return;
-        }
-
-        invalidateFingerprintCache();
-        await renderFingerprintList();
-
-        if (sensorOk) {
-          await showAlertModal('✅ Deleted',
-            `Fingerprint #${fingerId} was removed from both the database and the sensor.`
-          );
-        } else {
-          await showAlertModal('⚠️ Partial Delete',
-            `<div style="text-align:left;">
-              <p>The mapping was removed from the database.</p>
-              <p style="margin-top:8px; color:#dc2626; font-size:0.9rem;">
-                ⚠️ The sensor could not be updated:<br>
-                <code>${escapeHtml(sensorMsg)}</code>
-              </p>
-            </div>`
-          );
-        }
-      });
-    });
-
-  } catch (err) {
-    console.error('renderFingerprintList error:', err);
-    container.innerHTML = '<div style="text-align:center; color:#ef4444;">Failed to load mappings.</div>';
-  }
 }
 
 // Close Employee Management Modal
@@ -20423,309 +20020,6 @@ document.addEventListener('DOMContentLoaded', function() {
 // Open the add-mapping modal
 // ==================== FINGERPRINT ENROLLMENT FLOW ====================
 
-
-
-let enrollPollTimer = null;
-
-// --- Open Add modal ---
-document.getElementById('addFingerprintBtn')?.addEventListener('click', async () => {
-  const modal = document.getElementById('fingerprintAddModal');
-  document.getElementById('fpLabel').value = '';
-  document.getElementById('fpError').style.display = 'none';
-  document.getElementById('fpEnrollPanel').style.display = 'none';
-  document.getElementById('saveFpAdd').disabled = false;
-  document.getElementById('saveFpAdd').innerHTML = '🖐️ Start Enrollment';
-
-  const sel = document.getElementById('fpEmployeeSelect');
-  sel.innerHTML = '<option value="">-- Select employee --</option>';
-  const employees = await loadAndCacheEmployees(true);
-  employees.forEach(emp => {
-    const opt = document.createElement('option');
-    opt.value = emp.id;
-    opt.textContent = `${emp.name} (ID: ${emp.id})`;
-    sel.appendChild(opt);
-  });
-
-  modal.style.display = 'flex';
-});
-
-// --- Cancel enrollment ---
-async function cancelEnrollment() {
-  stopEnrollPoll();
-  try {
-    await fetch(`${ESP32_FINGERPRINT_URL}/enroll/cancel`);
-  } catch(e) {}
-  document.getElementById('fingerprintAddModal').style.display = 'none';
-}
-document.getElementById('closeFingerprintAddModal')?.addEventListener('click', cancelEnrollment);
-document.getElementById('cancelFpAdd')?.addEventListener('click', cancelEnrollment);
-
-// --- Start enrollment ---
-document.getElementById('saveFpAdd')?.addEventListener('click', async () => {
-  const employeeId = parseInt(document.getElementById('fpEmployeeSelect').value);
-  const label = document.getElementById('fpLabel').value.trim();
-  const errDiv = document.getElementById('fpError');
-  errDiv.style.display = 'none';
-
-  if (!employeeId) {
-    errDiv.innerText = '❌ Please select an employee.';
-    errDiv.style.display = 'block';
-    return;
-  }
-
-  let assignedId;
-  try {
-    const r = await fetch(`${ESP32_FINGERPRINT_URL}/enroll/start`);
-    const d = await r.json();
-    if (!d.ok) throw new Error(d.error || 'Failed to start');
-    assignedId = d.assigned_id;
-  } catch (e) {
-    errDiv.innerText = '❌ Cannot reach fingerprint device: ' + e.message;
-    errDiv.style.display = 'block';
-    return;
-  }
-
-  document.getElementById('fpEnrollPanel').style.display = 'block';
-  document.getElementById('fpEnrollIcon').innerText = '👆';
-  document.getElementById('fpEnrollMessage').innerText = 'Place finger on sensor...';
-  document.getElementById('fpEnrollHint').innerText = `Assigned slot: #${assignedId}`;
-  document.getElementById('saveFpAdd').disabled = true;
-  document.getElementById('saveFpAdd').innerHTML = '⏳ Enrolling...';
-
-  enrollPollTimer = setInterval(async () => {
-    try {
-      const r = await fetch(`${ESP32_FINGERPRINT_URL}/enroll/status`);
-      const d = await r.json();
-
-      const icon = document.getElementById('fpEnrollIcon');
-      const msg = document.getElementById('fpEnrollMessage');
-      const hint = document.getElementById('fpEnrollHint');
-
-      if (d.state === 'waiting_1st') {
-        icon.innerText = '👆';
-        msg.innerText = 'Place finger on sensor';
-      } else if (d.state === 'waiting_2nd') {
-        icon.innerText = '✋';
-        msg.innerText = 'Remove finger, then place again';
-      } else if (d.state === 'success') {
-        stopEnrollPoll();
-        icon.innerText = '✅';
-        msg.innerText = 'Fingerprint enrolled!';
-        hint.innerText = `Saved as ID #${d.id} — saving mapping...`;
-
-        try {
-          const { error } = await supabase
-            .from('fingerprint_mappings')
-            .insert([{
-              finger_id: d.id,
-              employee_id: employeeId,
-              label: label || null
-            }]);
-
-          if (error) {
-            if (error.code === '23505') {
-              throw new Error(`Finger #${d.id} is already mapped.`);
-            }
-            throw error;
-          }
-
-          invalidateFingerprintCache();
-          hint.innerText = `✅ Done! Finger #${d.id} linked to employee.`;
-
-          // ✅ Reset button so it's ready next time
-          document.getElementById('saveFpAdd').disabled = false;
-          document.getElementById('saveFpAdd').innerHTML = '🖐️ Start Enrollment';
-          document.getElementById('fpEnrollPanel').style.display = 'none';
-
-          setTimeout(async () => {
-            document.getElementById('fingerprintAddModal').style.display = 'none';
-            await showAlertModal('✅ Success', `Fingerprint enrolled and mapped.`);
-            renderFingerprintList();
-          }, 1200);
-
-        } catch (dbErr) {
-          errDiv.innerText = '⚠️ Finger enrolled but mapping failed: ' + dbErr.message;
-          errDiv.style.display = 'block';
-
-          // Reset button
-          document.getElementById('saveFpAdd').disabled = false;
-          document.getElementById('saveFpAdd').innerHTML = '🖐️ Try Again';
-        }
-
-      } else if (d.state === 'error') {
-        stopEnrollPoll();
-        icon.innerText = '❌';
-        msg.innerText = 'Enrollment failed';
-        hint.innerText = d.message || 'Please try again';
-        document.getElementById('saveFpAdd').disabled = false;
-        document.getElementById('saveFpAdd').innerHTML = '🖐️ Try Again';
-      }
-
-    } catch (e) {
-      console.warn('Poll error:', e);
-    }
-  }, 1000);
-});
-
-function stopEnrollPoll() {
-  if (enrollPollTimer) {
-    clearInterval(enrollPollTimer);
-    enrollPollTimer = null;
-  }
-}
-
-// ==================== RENDER FINGERPRINT LIST ====================
-
-async function renderFingerprintList() {
-  const container = document.getElementById('fingerprintListContainer');
-  if (!container) return;
-
-  container.innerHTML = '<div style="text-align:center; color:#94a3b8;">Loading...</div>';
-
-  try {
-    const { data, error } = await supabase
-      .from('fingerprint_mappings')
-      .select('id, finger_id, employee_id, label, created_at')
-      .order('finger_id');
-
-    if (error) throw error;
-
-    // Get sensor's actual fingerprint list
-    let sensorFingerIds = [];
-    try {
-      const sr = await fetch(`${ESP32_FINGERPRINT_URL}/list-prints`);
-      const sd = await sr.json();
-      sensorFingerIds = sd.fingerprints || [];
-    } catch (e) {
-      console.warn('Could not reach sensor for list:', e);
-    }
-
-    if (!data || data.length === 0) {
-      container.innerHTML = '<div style="text-align:center; color:#94a3b8;">No fingerprints mapped yet. Click "Add Mapping" to start.</div>';
-      return;
-    }
-
-    const empIds = [...new Set(data.map(r => r.employee_id))];
-    const { data: emps } = await supabase
-      .from('employees')
-      .select('id, name')
-      .in('id', empIds);
-
-    const empMap = {};
-    (emps || []).forEach(e => { empMap[e.id] = e.name; });
-
-    let html = '';
-    data.forEach(row => {
-      const empName = empMap[row.employee_id] || `(deleted #${row.employee_id})`;
-      const onSensor = sensorFingerIds.includes(row.finger_id);
-      const sensorBadge = onSensor
-        ? ''
-        : ' <span style="background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:12px; font-size:0.7rem;">⚠️ Not on sensor</span>';
-
-      html += `
-        <div style="display:flex; justify-content:space-between; align-items:center;
-                    padding:10px 14px; background:white; border-radius:10px;
-                    margin-bottom:8px; border:1px solid #e2e8f0;">
-          <div>
-            <div style="font-weight:600;">
-              🖐️ Finger #${row.finger_id}
-              ${row.label ? `<span style="color:#64748b; font-weight:400;">— ${escapeHtml(row.label)}</span>` : ''}
-              ${sensorBadge}
-            </div>
-            <div style="font-size:0.85rem; color:#64748b;">👤 ${escapeHtml(empName)}</div>
-          </div>
-          <button class="delete-fingerprint-btn"
-                  data-id="${row.id}"
-                  data-finger-id="${row.finger_id}"
-                  style="background:#fee2e2; color:#dc2626; border:none;
-                         border-radius:20px; padding:6px 14px; font-size:0.8rem; cursor:pointer;">
-            🗑️ Delete
-          </button>
-        </div>
-      `;
-    });
-
-    container.innerHTML = html;
-
-    // Attach delete handlers
-    container.querySelectorAll('.delete-fingerprint-btn').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const dbId = btn.dataset.id;
-        const fingerId = parseInt(btn.dataset.fingerId);
-
-        const confirmed = await showConfirmModal(
-          'Delete Fingerprint',
-          `<div style="text-align:left;">
-            <p>Delete fingerprint <strong>#${fingerId}</strong>?</p>
-            <p style="margin-top:8px; font-size:0.9rem; color:#64748b;">
-              This will:<br>
-              • Remove the mapping from the database<br>
-              • Delete the template from the sensor
-            </p>
-          </div>`
-        );
-        if (!confirmed) return;
-
-        showLoading('Deleting fingerprint...');
-
-        let sensorOk = false;
-        let sensorMsg = '';
-
-        // 1️⃣ Delete from sensor
-        try {
-          const r = await fetch(`${ESP32_FINGERPRINT_URL}/finger/delete?id=${fingerId}`);
-          const d = await r.json();
-          if (d.ok) {
-            sensorOk = true;
-          } else {
-            sensorMsg = d.error || 'Unknown sensor error';
-          }
-        } catch (e) {
-          sensorMsg = e.message;
-        }
-
-        // 2️⃣ Delete from Supabase
-        const { error: dbErr } = await supabase
-          .from('fingerprint_mappings')
-          .delete()
-          .eq('id', dbId);
-
-        hideLoading();
-
-        if (dbErr) {
-          await showAlertModal('Error', 'Failed to delete from database: ' + dbErr.message);
-          return;
-        }
-
-        invalidateFingerprintCache();
-        await renderFingerprintList();
-
-        if (sensorOk) {
-          await showAlertModal('✅ Deleted',
-            `Fingerprint #${fingerId} was removed from both the database and the sensor.`
-          );
-        } else {
-          await showAlertModal('⚠️ Partial Delete',
-            `<div style="text-align:left;">
-              <p>The mapping was removed from the database.</p>
-              <p style="margin-top:8px; color:#dc2626; font-size:0.9rem;">
-                ⚠️ The sensor could not be updated:<br>
-                <code>${escapeHtml(sensorMsg)}</code>
-              </p>
-              <p style="margin-top:8px; font-size:0.85rem; color:#64748b;">
-                The finger may still match at login. Please re-enroll or delete via the sensor manually.
-              </p>
-            </div>`
-          );
-        }
-      });
-    });
-
-  } catch (err) {
-    console.error('renderFingerprintList error:', err);
-    container.innerHTML = '<div style="text-align:center; color:#ef4444;">Failed to load mappings.</div>';
-  }
-}
   // Low stock toggle
   document.getElementById('lowStockToggleBtn').addEventListener('click', toggleLowStockFilter);
 
@@ -21627,7 +20921,6 @@ if (closePrinterModalBtn) closePrinterModalBtn.addEventListener('click', () => {
   // Logout — clear session and refresh page cleanly
   document.getElementById('logoutHeaderBtn').addEventListener('click', () => {
     if (typeof stopReceiptPolling === 'function') stopReceiptPolling();
-    stopFingerprintListener();
     disableBarcodeScanner();
     if (syncInterval) clearInterval(syncInterval);
     if (window.autoSyncInterval) clearInterval(window.autoSyncInterval);
@@ -21645,7 +20938,6 @@ if (closePrinterModalBtn) closePrinterModalBtn.addEventListener('click', () => {
     preloadedDataMap = {};
     cachedEmployees = [];
     employeesLastFetched = 0;
-    invalidateFingerprintCache();
 
     window.location.reload();
   });
