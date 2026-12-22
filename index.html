@@ -209,6 +209,7 @@
     <button id="sideChangePinBtn" class="menu-btn">🔑 Change PIN</button>
     <button id="sideStockAlertBtn" class="menu-btn">🔔 Stock Alerts: OFF</button>
     <button id="sideTelegramBtn" class="menu-btn" style="display: none;">📱 Telegram Alerts</button>
+    <button id="sideWhatsAppBtn" class="menu-btn" style="display: none;">💬 WhatsApp Alerts</button>
     <button id="sideMasterLocationBtn" class="menu-btn" style="display: none;">📍 Master Location</button>
   </div>
 </div>
@@ -909,6 +910,59 @@
     <div class="filter-group"><label>Telegram Accounts (token,chatId)</label><textarea id="telegramAccounts" rows="4" class="modal-input" placeholder="e.g.,&#10;8585264579:AAGW6fb4uMp2qGJa0yC6q2itWd2xgwI3NDY,7888819771&#10;8722182854:AAFCXGhMDeLaoD3axUzS2zcBXeep1c-yhI0,1103858184&#10;8601764444:AAGeq2nTVUYjUUOqRSHvJzFpfLEIOPwsT7o,8668159537"></textarea><small style="font-size:0.75rem; color:#64748b;">Each line: bot_token,chat_id (comma separated)</small></div>
     <div class="modal-buttons"><button id="saveTelegramSettingsBtn" class="modal-btn modal-btn-primary">Save & Test</button><button id="closeTelegramModalBtn" class="modal-btn modal-btn-secondary">Cancel</button></div>
     <div id="telegramStatus" style="margin-top: 12px; font-size: 0.9rem; color: #2c7a4b;"></div>
+  </div>
+</div>
+
+<!-- WhatsApp Free Auto-Alert Modal -->
+<div id="whatsappModal" class="modal-overlay">
+  <div class="modal-container" style="max-width: 560px; max-height: 92vh; overflow-y: auto;">
+    <span class="close-modal" id="closeWhatsAppModal">×</span>
+    <div class="modal-title" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-right: 28px;">
+      <span>💬 WhatsApp Low‑Stock Alerts (Free)</span>
+      <span id="waDirectStatusBadge" style="font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #f1f5f9; color: #475569;">Not Connected</span>
+    </div>
+
+    <!-- Primary: Direct WhatsApp Link (No external bot required) -->
+    <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;">
+      <div style="font-weight: 700; color: #166534; font-size: 0.92rem; margin-bottom: 4px;">
+        🔗 Connect Directly via WhatsApp QR (Instant &amp; Free)
+      </div>
+      <div style="font-size: 0.8rem; color: #15803d; line-height: 1.45; margin-bottom: 10px;">
+        No external bot waiting required. Scan once in <strong>WhatsApp → Linked Devices → Link a Device</strong> and the POS auto-sends low-stock alerts directly.
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button id="connectWhatsAppQrBtn" type="button" class="modal-btn" style="background: #16a34a; color: white; padding: 9px 16px; font-size: 0.88rem;">📷 Connect WhatsApp (QR)</button>
+        <button id="disconnectWhatsAppBtn" type="button" class="modal-btn" style="background: #fee2e2; color: #dc2626; padding: 9px 14px; font-size: 0.85rem; display: none;">🔌 Unlink</button>
+      </div>
+      <div id="whatsappQrBox" style="display: none; margin-top: 12px; text-align: center; background: white; border: 1px solid #dcfce7; border-radius: 12px; padding: 14px;">
+        <img id="whatsappQrImg" src="" alt="WhatsApp Link QR Code" style="width: 220px; height: 220px; object-fit: contain; display: block; margin: 0 auto 8px auto; border-radius: 8px;">
+        <div style="font-size: 0.78rem; color: #475569;">Open WhatsApp on your phone → <strong>Linked Devices</strong> → <strong>Link a Device</strong> → Scan above</div>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label for="whatsappDirectPhones">Notify These WhatsApp Numbers (optional)</label>
+      <textarea id="whatsappDirectPhones" rows="2" class="modal-input" placeholder="Leave blank to send to your own linked WhatsApp number&#10;Or enter numbers: 60123456789, 60198765432"></textarea>
+      <small style="font-size:0.75rem; color:#64748b;">Include country code without + (e.g. 60123456789). Leave blank to notify your own connected WhatsApp.</small>
+    </div>
+
+    <details style="margin-bottom: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px;">
+      <summary style="cursor: pointer; font-weight: 600; font-size: 0.83rem; color: #475569;">⚙️ Alternative: CallMeBot API Key (Optional)</summary>
+      <div style="margin-top: 10px;">
+        <div style="font-size: 0.76rem; color: #64748b; line-height: 1.45; margin-bottom: 8px;">
+          Note: CallMeBot's public numbers (<code>+34 644 97 54 14</code> / <code>+34 644 91 96 80</code>) sometimes stop replying when full. Use the Direct QR Link above for instant connection, or paste <code>phone,apikey</code> lines below if you already have a key.
+        </div>
+        <textarea id="whatsappAccounts" rows="2" class="modal-input" placeholder="60123456789,1234567"></textarea>
+      </div>
+    </details>
+
+    <div id="whatsappServerSyncInfo" style="font-size: 0.78rem; color: #475569; margin-bottom: 10px;"></div>
+    <div class="modal-buttons" style="flex-wrap: wrap; gap: 8px;">
+      <button id="saveWhatsAppSettingsBtn" class="modal-btn modal-btn-primary">💾 Save &amp; Test</button>
+      <button id="sendLowStockWhatsAppNowBtn" class="modal-btn" style="background: #16a34a; color: white;">📋 Send Low-Stock Summary Now</button>
+      <button id="closeWhatsAppModalBtn" class="modal-btn modal-btn-secondary">Close</button>
+    </div>
+    <div id="whatsappStatus" style="margin-top: 12px; font-size: 0.88rem; color: #166534;"></div>
   </div>
 </div>
 
@@ -4467,6 +4521,11 @@ if (!telegramAccounts) {
   localStorage.setItem('telegramAccounts', telegramAccounts);
 }
 
+// WhatsApp alert accounts & direct linked recipient numbers
+let whatsappAccounts = localStorage.getItem('whatsappAccounts') || '';
+let whatsappDirectPhones = localStorage.getItem('whatsappDirectPhones') || '';
+let whatsappStatusPollTimer = null;
+
 // ==================== CORE FUNCTIONS ====================
 
 const PERMISSION_DEFS = [
@@ -6502,6 +6561,7 @@ function applyRoleBasedUI() {
   const sideDrawer = document.getElementById('sideDrawerBtn');
   const sideStockAlert = document.getElementById('sideStockAlertBtn');
   const sideTelegram = document.getElementById('sideTelegramBtn');
+  const sideWhatsApp = document.getElementById('sideWhatsAppBtn');
   const sideMasterLocation = document.getElementById('sideMasterLocationBtn');
   const printBarcodesBtn = document.getElementById('printBarcodesBtn');
   const promoVoucherBtn = document.getElementById('promoVoucherBtn');
@@ -6524,6 +6584,7 @@ function applyRoleBasedUI() {
     if (sideStockTake) sideStockTake.style.display = 'flex';
     if (sideStockTakeApproval) sideStockTakeApproval.style.display = 'flex';
     if (sideTelegram) sideTelegram.style.display = 'flex';
+    if (sideWhatsApp) sideWhatsApp.style.display = 'flex';
     if (sideMasterLocation) sideMasterLocation.style.display = 'flex';
     storeSelect.disabled = false;
   } else {
@@ -6537,6 +6598,7 @@ function applyRoleBasedUI() {
     if (sideStockTake) sideStockTake.style.display = (hasStore && hasPermission('stock_take')) ? 'flex' : 'none';
     if (sideStockTakeApproval) sideStockTakeApproval.style.display = 'none';
     if (sideTelegram) sideTelegram.style.display = 'none';
+    if (sideWhatsApp) sideWhatsApp.style.display = 'none';
     if (sideMasterLocation) sideMasterLocation.style.display = 'none';
     storeSelect.disabled = true;
   }
@@ -8829,8 +8891,8 @@ function updateStockForProduct(productId, newStock, delta) {
     }
   });
     
-  // Check for out of stock notifications
-  checkAndNotifyOutOfStock(productId, product.name, newStock);
+  // Check for out of stock & low stock notifications
+  checkAndNotifyOutOfStock(productId, product.name, newStock, currentStore);
   
   // Refresh UI
   refreshCategoryHighlighting();
@@ -10129,7 +10191,7 @@ async function deductStockPerStore(saleItems) {
 
       // Update local cache immediately without altering is_available unexpectedly
       setProductStoreInventoryLocal(product, storeId, newStock, isEnabledAtStore);
-      checkAndNotifyOutOfStock(product.id, product.name, newStock);
+      checkAndNotifyOutOfStock(product.id, product.name, newStock, storeId);
     }
 
     if (upsertRows.length > 0) {
@@ -16590,6 +16652,385 @@ async function saveTelegramSettings() {
   setTimeout(() => document.getElementById('telegramModal').style.display = 'none', 3000);
 }
 
+// ==================== WHATSAPP ALERTS (DIRECT QR LINK + CALLMEBOT) ====================
+
+function parseWhatsAppAccountsText(raw) {
+  const lines = String(raw || '').split(/\r?\n|;/).map(l => l.trim()).filter(Boolean);
+  const out = [];
+  for (const line of lines) {
+    const [rawPhone, rawKey] = line.split(',');
+    const phone = String(rawPhone || '').replace(/[^\d]/g, '').trim();
+    const apikey = String(rawKey || '').trim();
+    if (/^\d{7,16}$/.test(phone) && /^[A-Za-z0-9_-]{3,64}$/.test(apikey)) {
+      out.push({ phone, apikey });
+    }
+  }
+  return out;
+}
+
+function formatWhatsAppMessageWithHeader(message, storeName = null) {
+  const raw = String(message || '')
+    .replace(/<\/?b>/gi, '*')
+    .replace(/<[^>]+>/g, '')
+    .trim();
+  if (/^\*?ASF\b/i.test(raw)) return raw;
+  const cleanStore = storeName ? String(storeName).trim() : '';
+  return cleanStore ? `*ASF · ${cleanStore}*\n${raw}` : `*ASF*\n${raw}`;
+}
+
+function getApiBaseUrl() {
+  const loc = window.location;
+  if (loc.protocol === 'file:') {
+    return 'http://localhost:3000';
+  }
+  return '';
+}
+
+async function sendWhatsAppMessage(message, storeName = null) {
+  const text = formatWhatsAppMessageWithHeader(message, storeName);
+  const localText = String(whatsappAccounts || '').trim();
+  const payload = {
+    message: text,
+    accountsText: localText
+  };
+  if (String(whatsappDirectPhones || '').trim()) {
+    payload.directPhones = whatsappDirectPhones;
+  }
+  try {
+    const baseUrl = getApiBaseUrl();
+    const response = await fetch(`${baseUrl}/api/whatsapp/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) return { ok: false, skipped: false, results: [] };
+    return await response.json();
+  } catch (err) {
+    console.warn('WhatsApp alert send skipped/failed:', err);
+    return { ok: false, skipped: false, error: err?.message || 'Connection failed', results: [] };
+  }
+}
+
+function stopWhatsAppStatusPolling() {
+  if (whatsappStatusPollTimer) {
+    clearInterval(whatsappStatusPollTimer);
+    whatsappStatusPollTimer = null;
+  }
+}
+
+function closeWhatsAppModal() {
+  stopWhatsAppStatusPolling();
+  const modal = document.getElementById('whatsappModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function renderWhatsAppStatusUI(data) {
+  const badge = document.getElementById('waDirectStatusBadge');
+  const qrBox = document.getElementById('whatsappQrBox');
+  const qrImg = document.getElementById('whatsappQrImg');
+  const connectBtn = document.getElementById('connectWhatsAppQrBtn');
+  const disconnectBtn = document.getElementById('disconnectWhatsAppBtn');
+  const infoEl = document.getElementById('whatsappServerSyncInfo');
+  const statusEl = document.getElementById('whatsappStatus');
+  const directInput = document.getElementById('whatsappDirectPhones');
+
+  const direct = data?.direct || {};
+  const state = direct.state || 'disconnected';
+
+  if (directInput && !directInput.value && Array.isArray(direct.directPhones) && direct.directPhones.length > 0) {
+    const joined = direct.directPhones.join('\n');
+    directInput.value = joined;
+    whatsappDirectPhones = joined;
+    localStorage.setItem('whatsappDirectPhones', joined);
+  }
+
+  if (badge) {
+    if (state === 'connected') {
+      badge.textContent = `✅ Connected (${direct.maskedConnectedPhone || 'Linked'})`;
+      badge.style.background = '#dcfce7';
+      badge.style.color = '#166534';
+    } else if (state === 'qr') {
+      badge.textContent = '📷 Scan QR Code';
+      badge.style.background = '#fef3c7';
+      badge.style.color = '#92400e';
+    } else if (state === 'connecting') {
+      badge.textContent = '⏳ Connecting...';
+      badge.style.background = '#dbeafe';
+      badge.style.color = '#1d4ed8';
+    } else {
+      badge.textContent = 'Not Connected';
+      badge.style.background = '#f1f5f9';
+      badge.style.color = '#475569';
+    }
+  }
+
+  if (qrBox && qrImg) {
+    if (state === 'qr' && direct.qrDataUrl) {
+      qrImg.src = direct.qrDataUrl;
+      qrBox.style.display = 'block';
+    } else {
+      qrBox.style.display = 'none';
+    }
+  }
+
+  if (connectBtn) {
+    if (state === 'connected') {
+      connectBtn.style.display = 'none';
+    } else {
+      connectBtn.style.display = 'inline-flex';
+      connectBtn.textContent = state === 'qr' ? '🔄 New QR Code' : '📷 Connect WhatsApp (QR)';
+    }
+  }
+
+  if (disconnectBtn) {
+    disconnectBtn.style.display = (state === 'connected' || state === 'qr' || state === 'connecting') ? 'inline-flex' : 'none';
+  }
+
+  if (direct.lastError && statusEl && !statusEl.textContent.trim()) {
+    statusEl.style.color = '#b45309';
+    statusEl.textContent = direct.lastError;
+  }
+
+  if (infoEl) {
+    const parts = [];
+    if (state === 'connected') {
+      const targets = (direct.maskedDirectPhones && direct.maskedDirectPhones.length > 0)
+        ? direct.maskedDirectPhones.join(', ')
+        : `${direct.maskedConnectedPhone || 'your linked WhatsApp'} (self)`;
+      parts.push(`✅ Linked WhatsApp active → notifies: ${targets}`);
+    }
+    if (data?.callmebot?.configured) {
+      parts.push(`🤖 CallMeBot backup active (${data.callmebot.count})`);
+    }
+    infoEl.textContent = parts.length > 0
+      ? `${parts.join(' · ')} — all POS devices auto-send on low stock.`
+      : 'ℹ️ Click "Connect WhatsApp (QR)" above and scan with your phone.';
+  }
+
+  if (state === 'connected') {
+    stopWhatsAppStatusPolling();
+  }
+}
+
+async function refreshWhatsAppServerStatus() {
+  try {
+    const baseUrl = getApiBaseUrl();
+    const res = await fetch(`${baseUrl}/api/whatsapp/status`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    renderWhatsAppStatusUI(data);
+    return data;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function connectWhatsAppQr() {
+  if (!currentEmployee || !currentEmployee.isAdmin) return;
+  const connectBtn = document.getElementById('connectWhatsAppQrBtn');
+  const statusEl = document.getElementById('whatsappStatus');
+  if (connectBtn) {
+    connectBtn.disabled = true;
+    connectBtn.textContent = '⏳ Generating QR...';
+  }
+  if (statusEl) {
+    statusEl.style.color = '#1d4ed8';
+    statusEl.textContent = '⏳ Generating WhatsApp QR code...';
+  }
+
+  try {
+    const baseUrl = getApiBaseUrl();
+    const res = await fetch(`${baseUrl}/api/whatsapp/connect`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fresh: true })
+    });
+    const data = await res.json();
+    renderWhatsAppStatusUI(data);
+
+    if (data?.direct?.state === 'qr') {
+      if (statusEl) {
+        statusEl.style.color = '#166534';
+        statusEl.textContent = '📷 Scan the QR code using WhatsApp → Linked Devices → Link a Device.';
+      }
+      stopWhatsAppStatusPolling();
+      whatsappStatusPollTimer = setInterval(async () => {
+        const modal = document.getElementById('whatsappModal');
+        if (!modal || modal.style.display === 'none') {
+          stopWhatsAppStatusPolling();
+          return;
+        }
+        const latest = await refreshWhatsAppServerStatus();
+        if (latest?.direct?.state === 'connected' && statusEl) {
+          statusEl.style.color = '#166534';
+          statusEl.textContent = '✅ WhatsApp linked! Click "Save & Test" below to send a test alert.';
+        }
+      }, 2000);
+    } else if (data?.direct?.state === 'connected' && statusEl) {
+      statusEl.style.color = '#166534';
+      statusEl.textContent = '✅ WhatsApp is connected!';
+    } else if (statusEl) {
+      statusEl.style.color = '#b45309';
+      statusEl.textContent = data?.direct?.lastError || 'Still waiting for QR... click Connect WhatsApp (QR) again in a moment.';
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.style.color = '#ef4444';
+      statusEl.textContent = `❌ Could not reach server: ${err?.message || 'Error'}. If you are running standalone HTML locally, make sure server.ts is running on port 3000.`;
+    }
+  } finally {
+    if (connectBtn) connectBtn.disabled = false;
+  }
+}
+
+async function disconnectWhatsAppLink() {
+  if (!currentEmployee || !currentEmployee.isAdmin) return;
+  const statusEl = document.getElementById('whatsappStatus');
+  stopWhatsAppStatusPolling();
+  try {
+    const baseUrl = getApiBaseUrl();
+    const res = await fetch(`${baseUrl}/api/whatsapp/disconnect`, { method: 'POST' });
+    const data = await res.json();
+    renderWhatsAppStatusUI(data);
+    if (statusEl) {
+      statusEl.style.color = '#64748b';
+      statusEl.textContent = 'WhatsApp unlinked.';
+    }
+  } catch (e) {}
+}
+
+function showWhatsAppModal() {
+  if (!currentEmployee || !currentEmployee.isAdmin) return;
+  const accountsInput = document.getElementById('whatsappAccounts');
+  const directInput = document.getElementById('whatsappDirectPhones');
+  const statusEl = document.getElementById('whatsappStatus');
+  if (accountsInput) accountsInput.value = whatsappAccounts || '';
+  if (directInput) directInput.value = whatsappDirectPhones || '';
+  if (statusEl) statusEl.innerHTML = '';
+  document.getElementById('whatsappModal').style.display = 'flex';
+  refreshWhatsAppServerStatus().then(data => {
+    if (data?.direct?.state === 'qr' || data?.direct?.state === 'connecting') {
+      stopWhatsAppStatusPolling();
+      whatsappStatusPollTimer = setInterval(refreshWhatsAppServerStatus, 2000);
+    }
+  });
+}
+
+async function saveWhatsAppSettings() {
+  if (!currentEmployee || !currentEmployee.isAdmin) return;
+  const directRaw = (document.getElementById('whatsappDirectPhones')?.value || '').trim();
+  const cmbRaw = (document.getElementById('whatsappAccounts')?.value || '').trim();
+  const statusEl = document.getElementById('whatsappStatus');
+
+  if (cmbRaw && parseWhatsAppAccountsText(cmbRaw).length === 0) {
+    statusEl.style.color = '#ef4444';
+    statusEl.textContent = '❌ Invalid CallMeBot format. Use phone,apikey per line (e.g. 60123456789,1234567).';
+    return;
+  }
+
+  statusEl.style.color = '#166534';
+  statusEl.textContent = '⏳ Saving settings & sending test alert to WhatsApp...';
+
+  try {
+    const cfgRes = await fetch('/api/whatsapp/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        directPhones: directRaw,
+        accountsText: cmbRaw
+      })
+    });
+    const cfgData = await cfgRes.json();
+    if (!cfgRes.ok || !cfgData?.ok) {
+      statusEl.style.color = '#ef4444';
+      statusEl.textContent = `❌ ${cfgData?.error || 'Could not save WhatsApp configuration.'}`;
+      return;
+    }
+
+    whatsappDirectPhones = directRaw;
+    whatsappAccounts = cmbRaw;
+    if (directRaw) localStorage.setItem('whatsappDirectPhones', directRaw);
+    else localStorage.removeItem('whatsappDirectPhones');
+    if (cmbRaw) localStorage.setItem('whatsappAccounts', cmbRaw);
+    else localStorage.removeItem('whatsappAccounts');
+
+    renderWhatsAppStatusUI(cfgData);
+
+    const testRes = await sendWhatsAppMessage('✅ WhatsApp low-stock alerts are now connected to your POS!');
+    const lines = (testRes?.results || []).map(r =>
+      r.ok
+        ? `✅ ${escapeHtml(r.maskedPhone)}: Test sent`
+        : `❌ ${escapeHtml(r.maskedPhone)}: ${escapeHtml(r.detail || 'Failed')}`
+    );
+
+    if (testRes?.ok) {
+      statusEl.style.color = '#166534';
+      statusEl.innerHTML = lines.join('<br>') + '<br>✅ Settings saved & auto-alerts active on all POS devices.';
+    } else if (testRes?.skipped) {
+      statusEl.style.color = '#b45309';
+      statusEl.textContent = 'ℹ️ Saved. Now click "Connect WhatsApp (QR)" above and scan with your phone to start sending alerts.';
+    } else {
+      statusEl.style.color = '#b45309';
+      statusEl.innerHTML = (lines.length ? lines.join('<br>') + '<br>' : '') +
+        `⚠️ ${escapeHtml(testRes?.error || 'Test send did not complete.')}`;
+    }
+  } catch (err) {
+    statusEl.style.color = '#ef4444';
+    statusEl.textContent = `❌ Connection error: ${err?.message || 'Unable to reach server'}`;
+  }
+}
+
+async function sendLowStockSummaryToWhatsApp() {
+  if (!currentEmployee || !currentEmployee.isAdmin) return;
+  const statusEl = document.getElementById('whatsappStatus');
+  const directRaw = (document.getElementById('whatsappDirectPhones')?.value || '').trim();
+  const cmbRaw = (document.getElementById('whatsappAccounts')?.value || '').trim();
+  whatsappDirectPhones = directRaw;
+  if (cmbRaw && parseWhatsAppAccountsText(cmbRaw).length > 0) {
+    whatsappAccounts = cmbRaw;
+  }
+
+  const targetStoreId = getProductBrowseStoreId ? getProductBrowseStoreId() : currentStore;
+  const storeObj = (stores || []).find(s => s.store_id === targetStoreId);
+  const storeLabel = storeObj ? storeObj.name : (targetStoreId || 'Store');
+
+  const lowItems = (products || [])
+    .filter(p => {
+      if (!targetStoreId) return p.stock <= LOW_STOCK_THRESHOLD;
+      return isProductAvailableAtStore(p, targetStoreId) && getProductStockAtStore(p, targetStoreId) <= LOW_STOCK_THRESHOLD;
+    })
+    .map(p => ({
+      name: p.name,
+      stock: targetStoreId ? getProductStockAtStore(p, targetStoreId) : p.stock
+    }))
+    .sort((a, b) => a.stock - b.stock);
+
+  if (lowItems.length === 0) {
+    statusEl.style.color = '#166534';
+    statusEl.textContent = `✅ No low-stock items at ${storeLabel} (all > ${LOW_STOCK_THRESHOLD}).`;
+    return;
+  }
+
+  const previewLines = lowItems.slice(0, 15).map(item =>
+    `${item.stock <= 0 ? '❌' : '⚠️'} ${item.name}: ${item.stock} left`
+  );
+  if (lowItems.length > 15) {
+    previewLines.push(`...and ${lowItems.length - 15} more item(s).`);
+  }
+  const msg = `⚠️ LOW STOCK SUMMARY (${lowItems.length} items) ⚠️\n${previewLines.join('\n')}`;
+
+  statusEl.style.color = '#166534';
+  statusEl.textContent = '⏳ Sending low-stock summary to WhatsApp...';
+  const res = await sendWhatsAppMessage(msg, storeLabel);
+  if (res?.ok) {
+    statusEl.style.color = '#166534';
+    statusEl.textContent = `✅ Sent ${lowItems.length}-item low-stock summary for ${storeLabel} to WhatsApp.`;
+  } else {
+    statusEl.style.color = '#ef4444';
+    statusEl.textContent = `❌ ${res?.error || 'Connect WhatsApp via QR code (or save a CallMeBot key) first.'}`;
+  }
+}
+
 // ==================== STOCK ALERTS ====================
 
 function checkNotificationSupport() {
@@ -16649,15 +17090,17 @@ function showOutOfStockAlert(productName) {
 
 // Replace the checkAndNotifyOutOfStock function with this:
 
-function checkAndNotifyOutOfStock(productId, productName, newStock) {
-  // ✅ Get the store name dynamically from the stores array
-  const storeObj = stores.find(s => s.store_id === currentStore);
-  const storeName = storeObj ? storeObj.name : currentStore.charAt(0).toUpperCase() + currentStore.slice(1);
+function checkAndNotifyOutOfStock(productId, productName, newStock, targetStoreId = null) {
+  const effectiveStoreId = String(targetStoreId || currentStore || '').trim();
+  const storeObj = stores.find(s => s.store_id === effectiveStoreId);
+  const storeName = storeObj
+    ? storeObj.name
+    : (effectiveStoreId ? effectiveStoreId.charAt(0).toUpperCase() + effectiveStoreId.slice(1) : 'Store');
   
   const timestamp = new Date().toLocaleString();
 
   // Create a unique key per product per store
-  const alertKey = `${productId}_${currentStore}`;
+  const alertKey = `${productId}_${effectiveStoreId}`;
 
   // Check if we already sent a notification for this specific stock level
   const lastNotifiedStockKey = `last_notified_stock_${alertKey}`;
@@ -16670,7 +17113,8 @@ function checkAndNotifyOutOfStock(productId, productName, newStock) {
       localStorage.setItem(lastNotifiedStockKey, '0');
       
       const message = `❌ OUT OF STOCK ❌\n🏪 Store: ${storeName}\n📦 Product: ${productName}\n📊 Quantity: ${newStock}\n🕐 Time: ${timestamp}`;
-      if (telegramAccounts) sendTelegramMessage(message);
+      if (telegramAccounts) sendTelegramMessage(message, storeName);
+      sendWhatsAppMessage(message, storeName);
       
       if (notificationsEnabled && notificationsSupported && Notification.permission === "granted") {
         new Notification(`❌ Out of Stock`, { body: `${productName} is out of stock at ${storeName}.` });
@@ -16685,7 +17129,8 @@ function checkAndNotifyOutOfStock(productId, productName, newStock) {
       localStorage.setItem(lastNotifiedStockKey, String(newStock));
       
       const message = `⚠️ LOW STOCK ⚠️\n🏪 Store: ${storeName}\n📦 Product: ${productName}\n📊 Quantity left: ${newStock}\n🕐 Time: ${timestamp}`;
-      if (telegramAccounts) sendTelegramMessage(message);
+      if (telegramAccounts) sendTelegramMessage(message, storeName);
+      sendWhatsAppMessage(message, storeName);
       
       if (notificationsEnabled && notificationsSupported && Notification.permission === "granted") {
         new Notification(`⚠️ Low Stock`, { body: `${productName} only ${newStock} left at ${storeName}.` });
@@ -22356,6 +22801,7 @@ document.getElementById('sideReceiptsBtn').addEventListener('click', wrapMenuAct
     updateStockAlertButtonUI();
   }));
   document.getElementById('sideTelegramBtn').addEventListener('click', wrapMenuAction(() => { showTelegramModal(); }));
+  document.getElementById('sideWhatsAppBtn')?.addEventListener('click', wrapMenuAction(() => { showWhatsAppModal(); }));
   document.getElementById('sideMasterLocationBtn')?.addEventListener('click', wrapMenuAction(() => {
     openStoreManagementModal();
     const card = document.getElementById('masterLocationCard');
@@ -22819,6 +23265,14 @@ document.getElementById('collectSelectedBtn').addEventListener('click', async ()
   document.getElementById('saveTelegramSettingsBtn').addEventListener('click', saveTelegramSettings);
   document.getElementById('closeTelegramModal').addEventListener('click', () => document.getElementById('telegramModal').style.display = 'none');
   document.getElementById('closeTelegramModalBtn').addEventListener('click', () => document.getElementById('telegramModal').style.display = 'none');
+
+  // WhatsApp modal
+  document.getElementById('connectWhatsAppQrBtn')?.addEventListener('click', connectWhatsAppQr);
+  document.getElementById('disconnectWhatsAppBtn')?.addEventListener('click', disconnectWhatsAppLink);
+  document.getElementById('saveWhatsAppSettingsBtn')?.addEventListener('click', saveWhatsAppSettings);
+  document.getElementById('sendLowStockWhatsAppNowBtn')?.addEventListener('click', sendLowStockSummaryToWhatsApp);
+  document.getElementById('closeWhatsAppModal')?.addEventListener('click', closeWhatsAppModal);
+  document.getElementById('closeWhatsAppModalBtn')?.addEventListener('click', closeWhatsAppModal);
 
   // Login modal
   document.getElementById('closeLoginModal').addEventListener('click', resetLoginBarcodeBuffer);
